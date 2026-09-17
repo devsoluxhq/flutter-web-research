@@ -1,4 +1,4 @@
-# web_research 0.1.0
+# Flutter Web-Research
 
 `web_research` turns search results or known source URLs into attributed, bounded Markdown context. It is a pure Dart library for Flutter mobile and desktop applications, Dart services, and browser applications. The package version is **0.1.0** and its organizational identifier is **`com.devsolux.web-research`**.
 
