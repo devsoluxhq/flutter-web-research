@@ -1,0 +1,17 @@
+.dart_tool/
+build/
+coverage/
+.git/
+.github/
+test/
+validation/
+pubspec.lock
+web/*.js.deps
+web/*.js.map
+tool/browser_harness.dart
+tool/browser_harness.js*
+tool/browser_server.py
+tool/run_browser_tests.mjs
+offline-check
+example/flutter_app/pubspec.lock
+example/flutter_app/web/web_research_worker.js

@@ -1,0 +1,112 @@
+{
+  "tests": [
+    {
+      "name": "browser worker configuration is explicit",
+      "passed": true,
+      "milliseconds": 1
+    },
+    {
+      "name": "production Worker extracts DOM and preserves Unicode",
+      "passed": true,
+      "milliseconds": 268
+    },
+    {
+      "name": "production Worker ranks and packs both exact BPE budgets",
+      "passed": true,
+      "milliseconds": 19739
+    },
+    {
+      "name": "browser BPE matches published multilingual vectors",
+      "passed": true,
+      "milliseconds": 14077
+    },
+    {
+      "name": "cancellation terminates an observed running Worker",
+      "passed": true,
+      "milliseconds": 699
+    },
+    {
+      "name": "browser network is fail-closed by default",
+      "passed": true,
+      "milliseconds": 1
+    },
+    {
+      "name": "browser opt-in still rejects URL credentials and private IPs",
+      "passed": true,
+      "milliseconds": 1
+    },
+    {
+      "name": "explicit network opt-in retrieves CORS-permitted bytes",
+      "passed": true,
+      "milliseconds": 8
+    },
+    {
+      "name": "the browser enforces CORS on inaccessible responses",
+      "passed": true,
+      "milliseconds": 3
+    },
+    {
+      "name": "declared and streamed browser bodies obey hard limits",
+      "passed": true,
+      "milliseconds": 26
+    },
+    {
+      "name": "browser redirects are rejected before following",
+      "passed": true,
+      "milliseconds": 4
+    },
+    {
+      "name": "cancellation aborts an active browser response",
+      "passed": true,
+      "milliseconds": 102
+    },
+    {
+      "name": "browser response deadline aborts stalled bodies",
+      "passed": true,
+      "milliseconds": 150
+    },
+    {
+      "name": "full browser research handles fusion, aliases, ranking and packing",
+      "passed": true,
+      "milliseconds": 1684
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "measurements": {
+    "cl100kBasePackedTokens": 46,
+    "o200kBasePackedTokens": 64,
+    "integratedTokenizerRegressionChecks": 18,
+    "runningWorkerCancellationMs": 0
+  },
+  "target": "wasm",
+  "browser": "151.0.7922.34",
+  "workerSha256": "821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7",
+  "serverChecks": {
+    "redirectWasNeverFollowed": true,
+    "streamingLimitAbortedEarly": true,
+    "cancellationAbortedSocket": true,
+    "timeoutAbortedSocket": true,
+    "fragmentVariantsFetchedOnce": true
+  },
+  "streams": {
+    "limitedChunks": 1,
+    "limitedAborted": 1,
+    "slowAborted": 1,
+    "timeoutAborted": 1
+  },
+  "counters": {
+    "/ok": 1,
+    "/no-cors": 1,
+    "/large-declared": 1,
+    "/large-stream": 1,
+    "/redirect": 1,
+    "/slow": 1,
+    "/timeout": 1,
+    "/serp": 1,
+    "/page?id=a": 1,
+    "/page?id=copy": 1,
+    "/page?id=b": 1
+  },
+  "pageErrors": []
+}

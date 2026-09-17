@@ -1,0 +1,16 @@
+include: package:lints/recommended.yaml
+analyzer:
+  # This separate consumer requires the Flutter SDK and has its own CI checks.
+  exclude:
+    - example/flutter_app/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+linter:
+  rules:
+    unawaited_futures: true
+    avoid_dynamic_calls: true
+    cancel_subscriptions: true
+    close_sinks: true
+    avoid_print: true

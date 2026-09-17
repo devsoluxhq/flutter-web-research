@@ -1,0 +1,29 @@
+{
+  "dart": "3.11.0",
+  "package": "web_research",
+  "version": "0.1.0",
+  "analyze": "No issues found",
+  "tests": {
+    "passed": 198,
+    "skipped": 1,
+    "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1"
+  },
+  "offline_example": {
+    "exit_code": 0,
+    "sources": 1,
+    "failures": 0,
+    "chars": 267,
+    "tokens": 53
+  },
+  "snapshot_matches_current_lib": true,
+  "changed_lib_files": [],
+  "external_tokenizer_dependency": false,
+  "format": {
+    "exit_code": 0,
+    "files": 57,
+    "changed": 0,
+    "command": "dart run tool/format.dart --check",
+    "preserved_upstream_rank_files": true
+  },
+  "final_tokenizer_overlap_fix_validated": true
+}

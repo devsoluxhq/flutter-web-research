@@ -1,0 +1,15 @@
+.dart_tool/
+build/
+coverage/
+web/*.js.deps
+web/*.js.map
+test/assets/*.js*
+test/assets/*.wasm*
+test/assets/*.mjs
+node_modules/
+offline-check
+example/flutter_app/pubspec.lock
+example/flutter_app/web/web_research_worker.js
+*.log
+.DS_Store
+Thumbs.db

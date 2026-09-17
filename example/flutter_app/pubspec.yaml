@@ -1,0 +1,16 @@
+name: web_research_flutter_compatibility
+publish_to: none
+version: 0.1.0
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+dependencies:
+  cupertino_icons: ^1.0.9
+  flutter:
+    sdk: flutter
+  web_research:
+    path: ../..
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

@@ -1,0 +1,24 @@
+name: web_research
+description: Pure Dart asynchronous web research with cancellable CPU workers, guarded networking, DOM extraction, ranking, and context budgets.
+version: 0.1.0
+repository: https://github.com/devsoluxhq/flutter-web-research
+homepage: https://github.com/devsoluxhq/flutter-web-research
+# Organizational identity supplied by the project owner; Dart libraries have no bundle ID.
+identifier: com.devsolux.web-research
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+dependencies:
+  characters: ^1.4.0
+  crypto: ^3.0.7
+  html: ^0.15.7
+  web: ^1.1.1
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.32.0
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  windows:
+  web:

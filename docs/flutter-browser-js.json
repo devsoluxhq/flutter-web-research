@@ -1,0 +1,29 @@
+{
+  "usedWasm": false,
+  "usedJavaScript": true,
+  "workerSha256": "821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7",
+  "target": "web-js",
+  "browser": "151.0.7922.34",
+  "messages": [
+    "Injecting <script> tag. Using callback.",
+    "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "WEB_RESEARCH_COMPAT_ENCODING cl100kBase tokens=95",
+    "WEB_RESEARCH_COMPAT_ENCODING o200kBase tokens=83",
+    "WEB_RESEARCH_COMPAT_SUCCESS",
+    "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  ],
+  "errors": [],
+  "workers": {
+    "created": 4,
+    "terminated": 4
+  },
+  "remoteRequests": [],
+  "passed": true,
+  "encodingTokens": {
+    "cl100kBase": 95,
+    "o200kBase": 83
+  },
+  "flutterVersion": "3.47.4",
+  "dartVersion": "3.13.3",
+  "frameworkRevision": "9584c6713b324636289d067944a46fd6b49df14b"
+}
