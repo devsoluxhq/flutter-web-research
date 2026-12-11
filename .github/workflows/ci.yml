@@ -3,15 +3,20 @@ on:
   workflow_dispatch:
   # push:
   # pull_request:
+permissions: {}
 jobs:
   native:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         sdk: ['3.14.3', stable]
     steps:
-      - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -30,9 +35,13 @@ jobs:
       - run: ./offline-check
   flutter:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           flutter-version: '3.50.3'
