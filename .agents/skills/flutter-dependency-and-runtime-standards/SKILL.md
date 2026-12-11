@@ -41,7 +41,7 @@ from upstream-managed Flutter/Dart skills; never overwrite it with an upstream c
 ## Package identity and constraints
 
 - Never change package names, the `identifier` field, or the package version
-  (`0.1.0` for both packages) during an upgrade. Release versioning is a separate,
+  (`1.0.0` for both packages) during an upgrade. Release versioning is a separate,
   explicit decision.
 - Use caret constraints for hosted dependencies, with lower bounds at the reviewed
   resolved version. Preserve documented exact pins, custom ranges, SDK, path, and

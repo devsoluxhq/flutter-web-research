@@ -17,4 +17,4 @@ export 'src/transport.dart'
     show ResearchTransport, TransportRequest, TransportResponse;
 
 const String webResearchIdentifier = 'com.devsolux.web-research';
-const String webResearchVersion = '0.1.0';
+const String webResearchVersion = '1.0.0';

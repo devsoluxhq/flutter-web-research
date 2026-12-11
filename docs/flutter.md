@@ -15,7 +15,7 @@ dependencies:
 
 The package is tested with **Flutter 3.50.3 / Dart 3.14.3**, the stable release verified on **2026-12-11** against [official release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json). Detailed native test and JavaScript/WebAssembly release results are recorded in [validation.md](validation.md).
 
-Run `flutter pub get`. Use `web_research: 0.1.0` instead of the path entry after publishing the release.
+Run `flutter pub get`. Use `web_research: ^1.0.0` instead of the path entry after publishing the release.
 
 ## Run the included Flutter application
 

@@ -1,6 +1,6 @@
 name: web_research_flutter_compatibility
 publish_to: none
-version: 0.1.0
+version: 1.0.0
 environment:
   sdk: ^3.14.3
   flutter: '>=3.50.3'

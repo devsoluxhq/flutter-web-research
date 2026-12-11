@@ -167,7 +167,7 @@ final class ResearchConfig {
     this.researchTimeout = const Duration(seconds: 90),
     this.maxResponseBytes = 2 * 1024 * 1024,
     this.maxRedirects = 5,
-    this.userAgent = 'web_research/0.1.0',
+    this.userAgent = 'web_research/1.0.0',
     this.allowPrivateNetworks = false,
     this.allowBrowserManagedNetwork = false,
     this.webWorkerUri,
