@@ -32,7 +32,7 @@ from upstream-managed Flutter/Dart skills; never overwrite it with an upstream c
   compatible requirements when already present.
 - Align `.github/workflows/ci.yml` (`dart-lang/setup-dart` matrix minimum and
   `subosito/flutter-action` `flutter-version`) and the SDK statements in
-  `README.md`, `docs/flutter.md`, and `docs/validation.md` with the verified SDK.
+  `README.md`, `doc/flutter.md`, and `doc/validation.md` with the verified SDK.
 - Verify the installed revision against official release metadata
   (`https://storage.googleapis.com/flutter_infra_release/releases/releases_<os>.json`).
 - Re-check the installed SDK and official sources on every upgrade. Do not
@@ -128,9 +128,9 @@ Browser checks (local only, need Node and an installed Playwright module; set
 `PLAYWRIGHT_MODULE` and `CHROME_EXECUTABLE` when needed): `node tool/run_browser.cjs
 build/web-js` and `build/web-wasm` in the example, and
 `test/assets/run_browser_tests.cjs` (JS and `HARNESS_WASM=1`) at the root as
-documented in `test/assets/README.md`. Replace the `docs/*.json` result snapshots
+documented in `test/assets/README.md`. Replace the `doc/*.json` result snapshots
 only with real outputs from the current run, and update the worker size/SHA-256
-in `docs/browser-validation.md`.
+in `doc/browser-validation.md`.
 
 TLS fixture: the self-signed `secure.example` certificate in
 `test/transport_test.dart` must keep the `serverAuth` extended key usage and at

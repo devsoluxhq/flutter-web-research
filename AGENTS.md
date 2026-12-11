@@ -1,8 +1,8 @@
 # Agent instructions
 
 `web_research` is a pure Dart library (repository root) with a Flutter Web
-consumer in `example/flutter_app`. Read `README.md`, `docs/architecture.md`, and
-`docs/validation.md` before changing behavior.
+consumer in `example/flutter_app`. Read `README.md`, `doc/architecture.md`, and
+`doc/validation.md` before changing behavior.
 
 ## Standards
 
@@ -11,6 +11,10 @@ consumer in `example/flutter_app`. Read `README.md`, `docs/architecture.md`, and
   Flutter 3.50.3+ stable with bundled Dart 3.14.3+, unchanged package names and
   versions, caret constraints, protected pins, changelog-driven migrations, no
   compatibility shims, and mandatory analysis, tests, and builds.
+- Releases (versioning, local gates, pub.dev publication under the verified
+  publisher `devsolux.com`, tags, and GitHub releases) follow the project skill
+  [`flutter-release-and-publishing`](.agents/skills/flutter-release-and-publishing/SKILL.md).
+  Each release needs its own explicit authorization.
 - Keep the root package free of Flutter dependencies. Use
   `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`, in
   Flutter code and documentation samples.
@@ -19,7 +23,7 @@ consumer in `example/flutter_app`. Read `README.md`, `docs/architecture.md`, and
 - Regenerate `web/web_research_worker.js` with
   `dart compile js -O2 --no-source-maps tool/web_worker.dart -o web/web_research_worker.js`
   after SDK or dependency changes, and record the new size and SHA-256 in
-  `docs/browser-validation.md`.
+  `doc/browser-validation.md`.
 
 ## Checks
 
