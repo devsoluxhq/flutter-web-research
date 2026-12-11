@@ -20,3 +20,6 @@
 - Regenerated the HTTPS test certificate with the `serverAuth` extended key usage
   and an 825-day validity (until 2029-03-15) so the macOS platform trust service
   accepts it.
+- Relicensed under the MIT License (copyright 2026 DevSolux), replacing The
+  Unlicense. `LICENSE` now reproduces the BSD-2-Clause notice of the integrated
+  `tiktoken_tokenizer_gpt4o_o1` 1.2.1 tokenizer source.

@@ -238,7 +238,7 @@ Implement `SearchProvider` to add a provider, and use the injected `ResearchTran
 | --- | --- |
 | [`html`](https://pub.dev/packages/html) | Pure Dart HTML5 DOM parser; bounded input and worker execution contain expensive parsing. |
 | [`crypto`](https://pub.dev/packages/crypto) | SHA-256 candidate fingerprints, with content equality checked before deduplication. |
-| Integrated tokenizer source, based on 1.2.1 | Local pure Dart BPE counts and both vocabularies; no tokenizer package dependency. |
+| Integrated tokenizer source, based on [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 (BSD-2-Clause) | Local pure Dart BPE counts and both vocabularies; no tokenizer package dependency. |
 | [`characters`](https://pub.dev/packages/characters) | Unicode grapheme handling for the retained tokenizer word-count helper. |
 | [`web`](https://pub.dev/packages/web) | Typed browser Fetch, streaming, abort, and Worker APIs; excluded from native implementations by conditional imports. |
 
@@ -248,4 +248,4 @@ See [docs/architecture.md](docs/architecture.md) for scoring, limits, and bounda
 
 ## License
 
-Released under [The Unlicense](LICENSE), preserving the source Rust project's licensing. Dependency licenses remain their respective authors' licenses.
+Released under the [MIT License](LICENSE), copyright 2026 DevSolux. The integrated tokenizer in `lib/src/tokenizer/` is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg; its BSD-2-Clause notice is reproduced in [LICENSE](LICENSE). Dependency licenses remain their respective authors' licenses.
