@@ -127,9 +127,11 @@ Map<String, Object?> validateCpuMap(Object? input) {
       );
     }
     switch (value) {
-      case null || bool() || String() || int():
+      case null || bool() || String():
         return value;
-      case double() when value.isFinite:
+      // dart2js represents Infinity and unsafe integers as `int`; check
+      // finiteness for every number rather than only for doubles.
+      case num() when value.isFinite:
         return value;
       case Uint8List():
         return value;

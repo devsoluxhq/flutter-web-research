@@ -446,7 +446,13 @@ final class ResearchEngine {
       await Future.wait([
         Future<void>.sync(_network.close),
         Future<void>.sync(_cpu.close),
-      ]).timeout(config.requestTimeout);
+      ]).timeout(
+        config.requestTimeout,
+        onTimeout: () => throw const ResearchException(
+          'close_timeout',
+          'The transport or CPU executor did not close within requestTimeout.',
+        ),
+      );
     } finally {
       await Future.wait(pending);
     }

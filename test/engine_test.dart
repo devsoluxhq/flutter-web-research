@@ -663,6 +663,51 @@ void main() {
     },
   );
 
+  test('an owned resource that never closes yields a typed timeout', () async {
+    final transport = _FixtureTransport(
+      (request, token) => _response(request.url, _article('unused')),
+      closeResult: Completer<void>().future,
+    );
+    final cpu = _CloseTrackingCpu();
+    final engine = ResearchEngine.builder()
+        .transport(transport)
+        .cpuExecutor(cpu)
+        .config(
+          ResearchConfig(requestTimeout: const Duration(milliseconds: 100)),
+        )
+        .build();
+
+    await expectLater(
+      engine.close(),
+      throwsA(
+        isA<ResearchException>().having(
+          (error) => error.code,
+          'code',
+          'close_timeout',
+        ),
+      ),
+    );
+    expect(cpu.closeCalls, 1);
+  });
+
+  test('a registration disposed during cancellation is not invoked', () {
+    final token = CancellationToken();
+    final calls = <String>[];
+    late final CancellationRegistration second;
+    token.onCancel(() {
+      calls.add('first');
+      second.dispose();
+    });
+    second = token.onCancel(() => calls.add('second'));
+    token.onCancel(() => calls.add('third'));
+
+    token.cancel();
+
+    expect(calls, ['first', 'third']);
+    token.onCancel(() => calls.add('late'));
+    expect(calls, ['first', 'third', 'late']);
+  });
+
   test(
     'validated provider hits are snapshotted before another provider completes',
     () async {
@@ -779,13 +824,14 @@ Future<void> _cancelAware(Future<void> future, CancellationToken token) async {
 }
 
 final class _FixtureTransport implements ResearchTransport {
-  _FixtureTransport(this.respond, {this.closeFailure});
+  _FixtureTransport(this.respond, {this.closeFailure, this.closeResult});
   final FutureOr<TransportResponse> Function(
     TransportRequest,
     CancellationToken,
   )
   respond;
   final Object? closeFailure;
+  final Future<void>? closeResult;
   final List<TransportRequest> requests = [];
   final List<(int, Completer<void>)> _waiters = [];
   int active = 0;
@@ -829,7 +875,7 @@ final class _FixtureTransport implements ResearchTransport {
   Future<void> close() {
     closeCalls++;
     if (closeFailure case final Object error) throw error;
-    return Future.value();
+    return closeResult ?? Future.value();
   }
 }
 

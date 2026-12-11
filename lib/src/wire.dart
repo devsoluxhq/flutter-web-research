@@ -31,13 +31,21 @@ String wireString(Object? value, [String label = 'string']) {
 String? wireOptionalString(Object? value, [String label = 'string']) =>
     value == null ? null : wireString(value, label);
 
+/// Largest integer exactly representable on every Dart platform (2^53 - 1).
+const _maxSafeInteger = 9007199254740991;
+
 int wireInt(Object? value, [String label = 'integer']) {
-  if (value case final int number) return number;
-  // dart2wasm's JS dartify represents JavaScript numbers as doubles. Accept
-  // exactly representable integral values without truncating malformed input.
+  // dart2js treats Infinity and integral values beyond 2^53 as `int`, and
+  // dart2wasm's JS dartify yields doubles. Accept only exactly representable
+  // integral values in the safe range, identically on every platform.
+  if (value case final int number
+      when number >= -_maxSafeInteger && number <= _maxSafeInteger) {
+    return number;
+  }
   if (value case final double number
       when number.isFinite &&
-          number.abs() <= 9007199254740991 &&
+          number >= -_maxSafeInteger &&
+          number <= _maxSafeInteger &&
           number == number.truncateToDouble()) {
     return number.toInt();
   }

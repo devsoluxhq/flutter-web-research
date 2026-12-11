@@ -22,9 +22,10 @@ final class CancellationToken {
     if (isCancelled) return;
     _reason = reason;
     _cancelled.complete();
-    final callbacks = List<void Function()>.of(_listeners.values);
-    _listeners.clear();
-    for (final callback in callbacks) {
+    // Take callbacks one at a time so a registration disposed by an earlier
+    // callback is never invoked.
+    while (_listeners.isNotEmpty) {
+      final callback = _listeners.remove(_listeners.keys.first)!;
       try {
         callback();
       } on Object catch (error, stack) {

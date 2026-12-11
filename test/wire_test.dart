@@ -36,6 +36,8 @@ void main() {
         double.infinity,
         double.negativeInfinity,
         9007199254740992.0,
+        9007199254740992,
+        -9007199254740992,
         true,
         '1',
         null,
@@ -44,6 +46,15 @@ void main() {
       }
       expect(wireInt(9007199254740991.0), 9007199254740991);
       expect(wireInt(-12.0), -12);
+      expect(wireInt(-9007199254740991), -9007199254740991);
     },
   );
+
+  test('integer wire conversion rejects the 64-bit minimum', () {
+    // `abs()` of this value overflows to itself on the VM.
+    expect(
+      () => wireInt(int.parse('-9223372036854775808')),
+      throwsA(isA<ResearchException>()),
+    );
+  }, testOn: 'vm');
 }
