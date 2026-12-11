@@ -97,6 +97,40 @@ void main() {
       expect(tokens, [24912, 2375]);
       expect(encoder.decode(tokens), 'hello world');
     });
+
+    test('pieces longer than 64 bytes keep the reference merge order', () {
+      // One 102-byte regex piece; vectors produced by the reference algorithm.
+      const word =
+          'Pneumonoultramicroscopicsilicovolcanoconiosis'
+          'antidisestablishmentarianismfloccinaucinihilipilification';
+      expect(
+        Tiktoken.getEncoder(TokenEncoding.cl100kBase).encodeOrdinary(word),
+        [
+          47, 818, 372, 263, 11206, 99040, 2823, 2445, 454, 1233, 321, 292, //
+          869, 337, 69377, 444, 91260, 519, 85342, 34500, 479, 8997, 2191, //
+          90906, 641, 2259, 1791, 6729, 76423, 575, 321, 2461,
+        ],
+      );
+      expect(
+        Tiktoken.getEncoder(TokenEncoding.o200kBase).encodeOrdinary(word),
+        [
+          47, 611, 394, 263, 9826, 371, 26169, 2199, 47750, 1541, 112176, //
+          47186, 6929, 29452, 2453, 56111, 129901, 376, 160388, 21203, 2367, //
+          1836, 16533, 258, 11816, 2363, 38241, 488, 311, 3166,
+        ],
+      );
+    });
+
+    test('a long single-script run is not quadratic in its length', () {
+      final text = '的' * 30000;
+      for (final encoding in TokenEncoding.values) {
+        final encoder = Tiktoken.getEncoder(encoding);
+        final stopwatch = Stopwatch()..start();
+        final tokens = encoder.encodeOrdinary(text);
+        expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
+        expect(encoder.decode(tokens), text);
+      }
+    });
   });
 
   group('special token scanning regressions', () {
