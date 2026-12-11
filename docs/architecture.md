@@ -39,7 +39,7 @@ Near-duplicate detection compares sets of five-word shingles using `intersection
 
 ## Markdown context
 
-Attribution includes the source number, a bounded escaped title, and the URL. All attribution and separators count toward global and per-source budgets. Character counts use Unicode scalar values, not display graphemes or `String.length`.
+Attribution includes the source number, a bounded escaped title, and the URL. Sources are separated by `---`. Extraction keeps page Markdown below that structure: page headings are demoted two levels, `<hr>` renders as `***`, line-start block syntax and `~` in page text are escaped, inline wrappers never surround block content, and an unterminated fence is closed. The packer independently closes an unterminated fence in caller-supplied Markdown, so one source cannot capture the attribution of the next. All attribution and separators count toward global and per-source budgets. Character counts use Unicode scalar values, not display graphemes or `String.length`.
 
 The block scanner keeps fences, tables, lists, quotations, and paragraphs together. Reference-link or footnote documents remain atomic so their definitions are not separated. Oversized blocks are omitted rather than truncated mid-syntax. The resulting omission counts are available in `ResearchContext`; an empty result can be a legitimate consequence of a strict budget.
 
@@ -55,7 +55,7 @@ The engine deliberately does not use `Isolate.run` because it hides the kill han
 
 Public calls accept explicit cancellation. A `ResearchOperation` owns both the result future and its token. A research stream is cold and single-subscription; cancelling its subscription signals the entire operation. Dart futures have no automatic cancellation on lost references.
 
-`close()` first prevents new work, signals all existing operations, closes the transport and CPU executor, and waits for tracked research scopes. Injected transports and executors transfer ownership to the engine. An application should not share an injected instance between engines unless its ownership model explicitly accommodates that behavior.
+`close()` first prevents new work, signals all active operations, closes the transport and CPU executor, and waits for tracked research scopes. If the transport or executor does not close within `requestTimeout`, `close()` fails with `close_timeout`. Injected transports and executors transfer ownership to the engine. An application should not share an injected instance between engines unless its ownership model explicitly accommodates that behavior.
 
 Worker creation, message validation and transfer, garbage collection, report handling, and rendering still incur costs. A two-worker ceiling avoids unbounded CPU fan-out; it does not establish a frame-rate guarantee or a per-isolate memory quota. Avoid expensive report serialization and large widget rebuilds in the UI's frame callback.
 
@@ -85,8 +85,8 @@ Input is limited to 2 MiB before HTML parsing and again after charset decoding. 
 
 The extractor favors `<main>`, `[role="main"]`, and `<article>`. Its fallback uses visible content and link density. Boilerplate stripping uses DOM tags, roles, classes, IDs, hidden attributes, and limited inline-style checks. It does not run page scripts or apply external stylesheets. Content-selection heuristics can omit material; use `excludeSelectors` only when the application understands the source's structure.
 
-HTML conversion preserves code with a fence longer than any backtick run in the source. Table cell spans expand into rectangular Markdown with a warning and a 64-column bound. Output beyond 512 KiB fails explicitly. Safe HTTP(S) links are resolved against the page's base URL; script/data links and credential-bearing destinations are not emitted.
+HTML conversion preserves code with a fence longer than any backtick run in the source. Table cell spans expand into rectangular Markdown with a warning and a 64-column bound. Output beyond 512 KiB fails explicitly. Safe HTTP(S) links are resolved against the page's base URL; script/data links, credential-bearing destinations, and invalid ports are not emitted.
 
-Metadata is publisher-supplied and unverified. UTF-8, Windows-1252/HTML Latin-1 labels, and UTF-16 are supported. Malformed UTF-8 is replaced with an explicit warning; unsupported encodings fail. Plain-text responses are preserved as literal fenced content and follow the same byte limits.
+Metadata is publisher-supplied and unverified. UTF-8, Windows-1252 (including HTML's Latin-1 and ASCII labels), and UTF-16 are supported, using the WHATWG Encoding Standard labels. The encoding comes from a byte-order mark, then the `Content-Type` charset, then a `<meta charset>` or `http-equiv` declaration in the first 1024 bytes of HTML, then UTF-8. Malformed UTF-8 is replaced with an explicit warning; unsupported encodings fail with `unsupported_encoding`. Plain-text responses are preserved as literal fenced content and follow the same byte limits.
 
 This library retrieves and organizes source material. It does not independently establish truth, bypass source access restrictions, execute browser automation, or call a model to generate an answer.

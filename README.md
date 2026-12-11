@@ -1,6 +1,6 @@
 # Flutter Web-Research
 
-`web_research` turns search results or known source URLs into attributed, bounded Markdown context. It is a pure Dart library for Flutter mobile and desktop applications, Dart services, and browser applications. The package version is **0.1.0** and its organizational identifier is **`com.devsolux.web-research`**.
+`web_research` turns search results or known source URLs into attributed, bounded Markdown context. It is a pure Dart library for Flutter mobile and desktop applications, Dart services, and browser applications. The package version is **1.0.0** and its organizational identifier is **`com.devsolux.web-research`**.
 
 One `ResearchEngine` owns its asynchronous HTTP connections, concurrency limits, cancellation scopes, and CPU workers. HTML parsing, provider-response parsing, result fusion, extraction, ranking, deduplication, and tokenization run outside the application's main isolate. The library has no Flutter SDK dependency, native plugin, MethodChannel, FFI, or MCP integration.
 
@@ -18,11 +18,11 @@ dependencies:
     path: ../web_research
 ```
 
-After publishing this package under your own pub.dev account, consumers can use the exact release:
+After publishing this package under your own pub.dev account, consumers can depend on the release:
 
 ```yaml
 dependencies:
-  web_research: 0.1.0
+  web_research: ^1.0.0
 ```
 
 Run `dart pub get` in Dart projects or `flutter pub get` in Flutter projects. The `identifier` field is descriptive package metadata, also exported as `webResearchIdentifier`; it does not configure an Android application ID or an Apple bundle identifier.
@@ -94,9 +94,6 @@ Future<ResearchReport> searchWith(ResearchEngine engine) {
 | `SerperProvider` | Google results through Serper's JSON endpoint; requires a Serper account and key. |
 | `DuckDuckGoProvider` | Default credential-free HTML adapter. A page challenge or upstream markup change may yield no results. |
 | `HtmlSearchProvider` | Configurable HTTP endpoint, CSS result/link/title/snippet selectors, query parameters, and request headers. Parsing runs in a CPU worker. |
-| `RetiredBingProvider` | Permanently disabled compatibility adapter with ID `bing`; returns `provider_retired` and performs no network request. |
-
-Classic Bing Search APIs were completely decommissioned on **August 11, 2025**. The legacy adapter is non-functional for deployments in **2026**, including applications with an existing key. The engine records its failure as a retired provider diagnostic. [Microsoft's retirement announcement](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement)
 
 Register multiple providers in `WebSearchConfig.providers`. Results are fused using reciprocal rank fusion by default, with configurable RRF weights and `rrfK`; `FusionStrategy.weighted` is also available. URL deduplication removes fragments while retaining query parameters. `ResearchOptions.providerIds` selects a subset of registered providers for one request.
 
@@ -162,11 +159,13 @@ final engine = ResearchEngine.builder()
     .build();
 ```
 
+Each source starts with a `## Source N: title` heading and a `URL: <...>` line, and sources are separated by a `---` line. Page Markdown cannot reproduce these: page headings are demoted two levels (`<h1>` becomes `###`), `<hr>` becomes `***`, line-start Markdown syntax in page text is escaped, and an unterminated code fence is closed before the next source. Page content is still untrusted text; treat it as evidence, not instructions.
+
 Packing counts attribution, URLs, separators, and content in every budget. Character counts use Unicode scalar values (`String.runes`), rather than UTF-16 code units or grapheme clusters. Whole Markdown blocks are included or omitted; code fences, tables, and lists are not cut in half. An oversized atomic block can therefore produce an empty context even when a page has useful content.
 
 When `tokenBudget` is absent, `context.tokens` is `null` and no encoder is initialized for the job. When enabled, the pure Dart tokenizer performs exact BPE counts for `cl100kBase` or `o200kBase`, including the assembled final context. This is not the full token count of your model request: system instructions, chat framing, tool definitions, and your other messages are outside this package's budget.
 
-The tokenizer code and vocabulary files are now part of this project and require no runtime downloads. The maintained `characters` package supports the retained Unicode word-count helper. The vocabularies remain a meaningful size cost. The current optimized browser worker is approximately **6.4 MB uncompressed** with the supported encodings; exact output depends on compiler version and optimization. Initialization occurs in the CPU worker. Enabling token budgets is a runtime option; it does not download or initialize an external tokenizer package. See [docs/tokenizer.md](docs/tokenizer.md) for the integrated source, upstream provenance, local fixes, and optional synchronous API.
+The tokenizer code and vocabulary files are part of this package and require no runtime downloads. BPE merging is O(n log n) per pre-tokenized piece, so long single-script runs cannot make packing quadratic. The vocabularies remain a meaningful size cost. The current optimized browser worker is approximately **6.4 MB uncompressed** with the supported encodings; exact output depends on compiler version and optimization. Initialization occurs in the CPU worker. Enabling token budgets is a runtime option; it does not download or initialize an external tokenizer package. See [docs/tokenizer.md](docs/tokenizer.md) for the integrated source, upstream provenance, local fixes, and optional synchronous API.
 
 ## Cancellation and ownership
 
@@ -230,7 +229,7 @@ The relative worker URL resolves against the document base URI, including a Flut
 
 `ResearchReport` contains `query`, `context`, ranked `sources`, page `failures`, and per-provider `searchOutcomes`. Collections are immutable snapshots. `toJson()` is available for application serialization. Provider failures and fetch/extraction failures preserve successful evidence from other sources. If every provider fails, the engine returns an empty report with those diagnostics rather than throwing an aggregate provider exception. An empty context requires checking diagnostics and budget omissions before treating it as an absence of information.
 
-Invalid inputs, missing providers, closed engines, operation timeouts, cancellation, and CPU protocol failures use typed exceptions or argument errors. External JSON and worker replies are checked before typed models are constructed. The analyzer enables strict casts, inference, and raw-type checks; custom adapters remain responsible for obeying their contracts.
+Invalid inputs, missing providers, closed engines, operation timeouts, cancellation, and CPU protocol failures use typed exceptions or argument errors. `close()` fails with `close_timeout` when an injected transport or CPU executor does not close within `requestTimeout`. Built-in providers skip a malformed or oversized result and keep the rest; a custom provider whose hits exceed the documented bounds is reported as failed. External JSON and worker replies are checked before typed models are constructed. The analyzer enables strict casts, inference, and raw-type checks; custom adapters remain responsible for obeying their contracts.
 
 Implement `SearchProvider` to add a provider, and use the injected `ResearchTransport`, `CpuExecutor`, and cancellation token. `ResearchEngineBuilder.transport` and `.cpuExecutor` allow controlled integrations and deterministic tests. Ownership transfers to the engine, including `close()`. A custom transport is responsible for streaming limits, actual DNS/socket behavior, redirect handling, and cancellation; the engine can recheck URLs and result sizes but cannot inspect a hidden connection implementation.
 
@@ -239,7 +238,6 @@ Implement `SearchProvider` to add a provider, and use the injected `ResearchTran
 | [`html`](https://pub.dev/packages/html) | Pure Dart HTML5 DOM parser; bounded input and worker execution contain expensive parsing. |
 | [`crypto`](https://pub.dev/packages/crypto) | SHA-256 candidate fingerprints, with content equality checked before deduplication. |
 | Integrated tokenizer source, based on [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 (BSD-2-Clause) | Local pure Dart BPE counts and both vocabularies; no tokenizer package dependency. |
-| [`characters`](https://pub.dev/packages/characters) | Unicode grapheme handling for the retained tokenizer word-count helper. |
 | [`web`](https://pub.dev/packages/web) | Typed browser Fetch, streaming, abort, and Worker APIs; excluded from native implementations by conditional imports. |
 
 Native HTTP uses the asynchronous Dart SDK directly because the connection factory must validate and pin DNS addresses before socket creation. Browser Fetch is used directly because the client must expose streamed bytes and immediate abort. No additional HTTP wrapper is required.
