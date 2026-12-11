@@ -95,7 +95,7 @@ class TiktokenEncoder {
   ///
   /// Example:
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.encode("hello world");
   /// enc.encode("<|endoftext|>", allowedSpecial: SpecialTokensSet.custom({"<|endoftext|>"}));
   /// enc.encode("<|endoftext|>", allowedSpecial: SpecialTokensSet.all());
@@ -126,7 +126,7 @@ class TiktokenEncoder {
   ///
   /// Example:
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.encodeOrdinary("hello world");
   /// ```
   Uint32List encodeOrdinary(String text) => _coreBPE.encodeOrdinaryNative(text);
@@ -140,7 +140,7 @@ class TiktokenEncoder {
   /// This API should itself be considered unstable.
   ///
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.encodeWithUnstable("hello fanta");
   ///
   /// final text = "hello";
@@ -176,7 +176,7 @@ class TiktokenEncoder {
   ///
   /// Example:
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.encodeSingleToken("hello")
   /// ```
   int encodeSingleToken(List<int> bytes) {
@@ -194,7 +194,7 @@ class TiktokenEncoder {
   /// Example:
   ///
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.decodeBytes([31373, 995]);
   /// ```
   Uint8List decodeBytes(List<int> tokens) {
@@ -210,7 +210,7 @@ class TiktokenEncoder {
   /// Example:
   ///
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.decode([31373, 995]);
   /// ```
   String decode(List<int> tokens, {bool allowMalformed = true}) =>
@@ -224,7 +224,7 @@ class TiktokenEncoder {
   ///
   /// Example:
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.decodeSingleTokenBytes(31373);
   /// ```
   Uint8List decodeSingleTokenBytes(int token) =>
@@ -236,7 +236,7 @@ class TiktokenEncoder {
   ///
   /// Example:
   /// ```dart
-  /// final enc = Tiktoken.getEncoderForModel(OpenAiModel.gpt_4);
+  /// final enc = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   /// enc.decodeTokenBytes([31373, 995]);
   /// ```
   List<Uint8List> decodeTokenBytes(List<int> tokens) =>

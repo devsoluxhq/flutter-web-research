@@ -235,11 +235,7 @@ void main() {
       );
       final engine = ResearchEngine.builder()
           .transport(transport)
-          .searchConfig(
-            WebSearchConfig(
-              providers: [const RetiredBingProvider(), success, failure],
-            ),
-          )
+          .searchConfig(WebSearchConfig(providers: [success, failure]))
           .build();
       addTearDown(engine.close);
 
@@ -248,8 +244,6 @@ void main() {
       expect(report.sources, hasLength(1));
       expect(report.searchOutcomes['fixture']?.status, ProviderStatus.success);
       expect(report.searchOutcomes['fixture']?.resultCount, 1);
-      expect(report.searchOutcomes['bing']?.status, ProviderStatus.retired);
-      expect(report.searchOutcomes['bing']?.errorCode, 'provider_retired');
       expect(report.searchOutcomes['quota']?.status, ProviderStatus.error);
       expect(report.searchOutcomes['quota']?.errorCode, 'quota_exceeded');
       expect(transport.requests.single.url, _uri('/research'));

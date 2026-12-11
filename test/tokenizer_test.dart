@@ -23,34 +23,25 @@ TiktokenEncoder _custom({
 
 void main() {
   group('integrated tokenizer API', () {
-    test('both published encoding names and model mappings round trip', () {
-      for (final encoding in TiktokenEncodingType.values) {
-        expect(TiktokenEncodingType.fromJson(encoding.toJson()), encoding);
-        expect(TiktokenEncodingType.from(encoding.name), encoding);
-      }
-      for (final model in OpenAiModel.values) {
-        expect(OpenAiModel.fromJson(model.toJson()), model);
-        expect(Tiktoken.getEncoderForModel(model).name, model.encoding.name);
-      }
-    });
-
-    test('invalid JSON receives a format error rather than a cast failure', () {
-      for (final value in <Object?>[null, 1, true, <String>[]]) {
+    test(
+      'each encoding builds one cached encoder with its vocabulary name',
+      () {
         expect(
-          () => TiktokenEncodingType.fromJson({'name': value}),
-          throwsFormatException,
+          Tiktoken.getEncoder(TokenEncoding.cl100kBase).name,
+          'cl100k_base',
         );
-        expect(
-          () => OpenAiModel.fromJson({'name': value}),
-          throwsFormatException,
-        );
-      }
-      expect(() => TiktokenEncodingType.from('unknown'), throwsArgumentError);
-      expect(() => OpenAiModel.from('unknown'), throwsArgumentError);
-    });
+        expect(Tiktoken.getEncoder(TokenEncoding.o200kBase).name, 'o200k_base');
+        for (final encoding in TokenEncoding.values) {
+          expect(
+            Tiktoken.getEncoder(encoding),
+            same(Tiktoken.getEncoder(encoding)),
+          );
+        }
+      },
+    );
 
     test('unknown token IDs produce a deliberate tokenizer error', () {
-      final encoder = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+      final encoder = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
       for (final token in [-1, 100256, 100261, 0x100000000]) {
         expect(() => encoder.decode([token]), throwsA(isA<TiktokenError>()));
         expect(
@@ -63,7 +54,7 @@ void main() {
     });
 
     test('single-token byte output cannot mutate a cached vocabulary', () {
-      final encoder = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+      final encoder = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
       final bytes = encoder.decodeSingleTokenBytes(15339);
       bytes[0] = 0;
       expect(encoder.decode([15339]), 'hello');
@@ -78,7 +69,7 @@ void main() {
     });
 
     test('UTF-8 lossiness is explicit and preserves byte-level decoding', () {
-      final encoder = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+      final encoder = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
       final token = encoder.encodeSingleToken([0xff]);
       expect(encoder.decodeBytes([token]), [0xff]);
       expect(encoder.decode([token]), '\uFFFD');
@@ -90,7 +81,7 @@ void main() {
 
     test('Unicode text and unpaired surrogates have defined behavior', () {
       const text = 'Grüße 👩🏽‍💻 مرحبا 你好 नमस्ते e\u0301\r\n';
-      for (final encoding in TiktokenEncodingType.values) {
+      for (final encoding in TokenEncoding.values) {
         final encoder = Tiktoken.getEncoder(encoding);
         expect(encoder.decode(encoder.encodeOrdinary(text)), text);
         expect(
@@ -98,22 +89,20 @@ void main() {
           encoder.encodeOrdinary('\uFFFD'),
         );
       }
-      expect(WordCounter().count('e\u0301, 👩🏽‍💻 hello'), 3);
     });
 
-    test('model convenience methods keep typed-list compatibility', () {
-      final tokenizer = Tiktoken(OpenAiModel.gpt_4o);
-      final Uint32List tokens = tokenizer.encode('hello world');
+    test('encoders return typed token lists', () {
+      final encoder = Tiktoken.getEncoder(TokenEncoding.o200kBase);
+      final Uint32List tokens = encoder.encode('hello world');
       expect(tokens, [24912, 2375]);
-      expect(tokenizer.decode(tokens), 'hello world');
-      expect(tokenizer.count('hello world'), 2);
+      expect(encoder.decode(tokens), 'hello world');
     });
   });
 
   group('special token scanning regressions', () {
     test('repeated ordinary markers terminate and match encodeOrdinary', () {
       const text = '<|endoftext|><|endoftext|>A<|endoftext|>B';
-      for (final encoding in TiktokenEncodingType.values) {
+      for (final encoding in TokenEncoding.values) {
         final encoder = Tiktoken.getEncoder(encoding);
         expect(
           encoder.encode(
@@ -126,7 +115,7 @@ void main() {
     });
 
     test('allowed markers after skipped markers use absolute offsets', () {
-      final encoder = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+      final encoder = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
       const text =
           '<|endoftext|>A<|fim_prefix|>B<|endoftext|>'
           'C<|fim_prefix|>D';
@@ -141,7 +130,7 @@ void main() {
     });
 
     test('special tokens are rejected by default and accepted explicitly', () {
-      for (final encoding in TiktokenEncodingType.values) {
+      for (final encoding in TokenEncoding.values) {
         final encoder = Tiktoken.getEncoder(encoding);
         expect(
           () => encoder.encode('<|endoftext|>'),
@@ -230,7 +219,7 @@ void main() {
     });
 
     test('unstable completions preserve the original byte prefix', () {
-      final encoder = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+      final encoder = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
       const text = 'hello fanta';
       final (stable, completions) = encoder.encodeWithUnstable(text);
       final expected = utf8.encode(text);

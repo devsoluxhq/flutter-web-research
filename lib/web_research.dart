@@ -11,7 +11,6 @@ export 'src/engine.dart';
 export 'src/errors.dart';
 export 'src/models.dart';
 export 'src/providers.dart';
-export 'src/providers/bing.dart';
 export 'src/providers/html.dart';
 export 'src/providers/serper.dart';
 export 'src/transport.dart'

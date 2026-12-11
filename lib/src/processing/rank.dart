@@ -162,10 +162,7 @@ ResearchContext packContext(
   final budget = options.tokenBudget;
   TiktokenEncoder? tokenizer;
   TiktokenEncoder encoderFor(TokenEncoding encoding) =>
-      tokenizer ??= Tiktoken.getEncoder(switch (encoding) {
-        TokenEncoding.cl100kBase => TiktokenEncodingType.cl100k_base,
-        TokenEncoding.o200kBase => TiktokenEncodingType.o200k_base,
-      });
+      tokenizer ??= Tiktoken.getEncoder(encoding);
   final selectedUrls = <Uri>[];
   final selectedGroups = <Uri>{};
   final groupParents = <Uri, Uri>{

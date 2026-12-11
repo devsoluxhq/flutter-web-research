@@ -6,7 +6,6 @@ import 'package:web_research/src/config.dart';
 import 'package:web_research/src/cpu.dart';
 import 'package:web_research/src/errors.dart';
 import 'package:web_research/src/models.dart';
-import 'package:web_research/src/providers/bing.dart';
 import 'package:web_research/src/providers/fusion.dart';
 import 'package:web_research/src/providers/html.dart';
 import 'package:web_research/src/providers/parse.dart';
@@ -152,34 +151,6 @@ void main() {
       expect(transport.requests, isEmpty);
     });
   });
-
-  test(
-    'retired Bing is a compatibility stub with no network or CPU calls',
-    () async {
-      final transport = _RecordingTransport('');
-      final cpu = _RecordingCpu();
-      await expectLater(
-        const RetiredBingProvider().search(
-          'query',
-          options: const SearchOptions(),
-          transport: transport,
-          cpu: cpu,
-          cancellationToken: CancellationToken(),
-        ),
-        throwsA(
-          isA<ResearchException>()
-              .having((error) => error.code, 'code', 'provider_retired')
-              .having(
-                (error) => error.message,
-                'message',
-                contains('2025-08-11'),
-              ),
-        ),
-      );
-      expect(transport.requests, isEmpty);
-      expect(cpu.jobs, isEmpty);
-    },
-  );
 
   test(
     'HTML adapter preserves parameters and uses structural selectors',

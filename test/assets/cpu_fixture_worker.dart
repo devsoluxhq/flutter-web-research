@@ -43,8 +43,8 @@ void main() {
 
 Map<String, Object?> _tokenize(Map<String, Object?> job) {
   final encoding = switch (job['encoding']) {
-    'cl100kBase' => TiktokenEncodingType.cl100k_base,
-    'o200kBase' => TiktokenEncodingType.o200k_base,
+    'cl100kBase' => TokenEncoding.cl100kBase,
+    'o200kBase' => TokenEncoding.o200kBase,
     _ => throw const ResearchException(
       'invalid_encoding',
       'Unknown test encoding.',
@@ -60,7 +60,7 @@ Map<String, Object?> _integrationRegressions() {
   final checks = <String, Object?>{};
   const repeated = '<|endoftext|><|endoftext|>A<|endoftext|>B';
   const multilingual = 'Grüße 👩🏽‍💻 مرحبا 你好 नमस्ते e\u0301\r\n';
-  for (final encoding in TiktokenEncodingType.values) {
+  for (final encoding in TokenEncoding.values) {
     final encoder = Tiktoken.getEncoder(encoding);
     final ignored = encoder.encode(
       repeated,
@@ -105,7 +105,7 @@ Map<String, Object?> _integrationRegressions() {
     checks['${encoding.name}.immutableRanks'] = immutableRanks;
   }
 
-  final cl = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
+  final cl = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
   const skipped = '<|endoftext|>A<|fim_prefix|>B<|endoftext|>C<|fim_prefix|>D';
   final mixed = cl.encode(
     skipped,

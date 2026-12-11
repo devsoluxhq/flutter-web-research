@@ -216,7 +216,7 @@ final class PageFailure {
   );
 }
 
-enum ProviderStatus { success, error, retired, unavailable }
+enum ProviderStatus { success, error }
 
 final class ProviderDiagnostic {
   const ProviderDiagnostic({

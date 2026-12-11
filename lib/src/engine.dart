@@ -261,9 +261,7 @@ final class ResearchEngine {
             <SearchHit>[],
             ProviderDiagnostic(
               provider: provider.id,
-              status: code == 'provider_retired'
-                  ? ProviderStatus.retired
-                  : ProviderStatus.error,
+              status: ProviderStatus.error,
               errorCode: code,
               errorMessage: message,
             ),

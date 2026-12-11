@@ -268,10 +268,7 @@ void main() {
 
     for (final encoding in TokenEncoding.values) {
       test('strict ${encoding.name} token limits include all metadata', () {
-        final encoder = Tiktoken.getEncoder(switch (encoding) {
-          TokenEncoding.cl100kBase => TiktokenEncodingType.cl100k_base,
-          TokenEncoding.o200kBase => TiktokenEncodingType.o200k_base,
-        });
+        final encoder = Tiktoken.getEncoder(encoding);
         final context = packContext(
           ranked([
             page(
@@ -307,8 +304,8 @@ void main() {
     }
 
     test('BPE matches published cl100k and o200k multilingual vectors', () {
-      final cl = Tiktoken.getEncoder(TiktokenEncodingType.cl100k_base);
-      final o = Tiktoken.getEncoder(TiktokenEncodingType.o200k_base);
+      final cl = Tiktoken.getEncoder(TokenEncoding.cl100kBase);
+      final o = Tiktoken.getEncoder(TokenEncoding.o200kBase);
       expect(cl.encodeOrdinary('antidisestablishmentarianism'), [
         519,
         85342,
