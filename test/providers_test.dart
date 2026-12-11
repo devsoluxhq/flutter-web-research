@@ -230,6 +230,69 @@ void main() {
   );
 
   group('checked CPU parser', () {
+    test('one malformed or oversized result does not discard the others', () {
+      final parsed = parseSearchJob(
+        _htmlJob('''
+          <main><a href="https://bad.example:99999999999999999999/">Port</a></main>
+          <main><a href="https://example.com/${'é' * 1500}">Long</a></main>
+          <main><a href="https://example.com/title">${'T' * 9000}</a></main>
+          <main><a href="https://example.com/good">Good</a></main>
+        '''),
+      );
+      final hits = [for (final hit in wireList(parsed['hits'])) wireMap(hit)];
+      expect(hits.map((hit) => hit['url']), [
+        'https://example.com/title',
+        'https://example.com/good',
+      ]);
+      expect(wireString(hits.first['title']), hasLength(8192));
+    });
+
+    test('DuckDuckGo redirects with invalid UTF-8 are skipped', () {
+      final parsed = parseSearchJob({
+        ..._htmlJob('''
+          <div class="result"><a class="result__a"
+            href="//duckduckgo.com/l/?uddg=%FF">Bad</a></div>
+          <div class="result"><a class="result__a"
+            href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Fgood">Good</a></div>
+        '''),
+        'format': 'duckduckgo',
+        'resultSelector': '.result',
+        'linkSelector': 'a.result__a',
+      });
+      expect(wireList(parsed['hits']).map((hit) => wireMap(hit)['url']), [
+        'https://example.com/good',
+      ]);
+    });
+
+    test('oversized Serper fields are truncated instead of failing', () {
+      final parsed = parseSearchJob(
+        _serperJob(
+          jsonEncode({
+            'organic': [
+              {
+                'link': 'https://example.com/',
+                'title': 'Title',
+                'snippet': 's' * 17000,
+              },
+            ],
+          }),
+        ),
+      );
+      final hit = wireMap(wireList(parsed['hits']).single);
+      expect(wireString(hit['snippet']), hasLength(16384));
+    });
+
+    test('a fractional limit from a Wasm worker is honoured', () {
+      final parsed = parseSearchJob({
+        ..._htmlJob(
+          '<main><a href="https://example.com/a">A</a></main>'
+          '<main><a href="https://example.com/b">B</a></main>',
+        ),
+        'limit': 1.0,
+      });
+      expect(wireList(parsed['hits']), hasLength(1));
+    });
+
     for (final value in ['[]', '{"organic":"invalid"}', '{malformed']) {
       test('rejects invalid response shape: $value', () {
         expect(

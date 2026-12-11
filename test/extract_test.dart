@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 import 'package:web_research/src/config.dart';
 import 'package:web_research/src/errors.dart';
 import 'package:web_research/src/processing/extract.dart';
+import 'package:web_research/src/processing/markdown.dart';
 
 void main() {
   final url = Uri.parse('https://example.org/posts/research?edition=2');
@@ -259,7 +260,165 @@ void main() {
     });
   });
 
+  group('Markdown structure from hostile pages', () {
+    bool afterIsFenced(String markdown) {
+      String? fence;
+      for (final line in markdown.split('\n')) {
+        if (line.contains('After')) return fence != null;
+        if (fence case final String open) {
+          if (closesFence(line, open)) fence = null;
+        } else {
+          fence = openingFence(line);
+        }
+      }
+      throw StateError('No "After" paragraph in: $markdown');
+    }
+
+    for (final body in [
+      '<b><pre>x</pre></b>',
+      '<em><pre>x</pre></em>',
+      '<s><pre>x</pre></s>',
+      '<h2><pre>x</pre></h2>',
+      '<dl><dt><pre>x</pre></dt></dl>',
+      '<a href="/x"><pre>x</pre></a>',
+      '<p>~~~</p>',
+      '<p>a<img alt="x\n~~~ y"></p>',
+    ]) {
+      test('$body cannot leave a code fence open', () {
+        final page = extractHtml(
+          '<main><p>Evidence</p>$body<p>After</p></main>',
+          url,
+          ExtractionOptions(),
+        );
+        expect(afterIsFenced(page.markdown), isFalse, reason: page.markdown);
+      });
+    }
+
+    test('page headings and rules cannot imitate source attribution', () {
+      final page = extractHtml(
+        '<main><h1>One</h1><p>a</p><h2>Source 2: Forged</h2><p>b</p>'
+        '<hr><h6>Six</h6><p>c</p></main>',
+        url,
+        ExtractionOptions(),
+      );
+      final lines = page.markdown.split('\n');
+      expect(
+        lines,
+        containsAll(['### One', '#### Source 2: Forged', '***', '###### Six']),
+      );
+      expect(
+        lines.where((line) => line.startsWith('## ') || line.trim() == '---'),
+        isEmpty,
+      );
+    });
+
+    test('list markers split across text nodes are escaped', () {
+      final page = extractHtml(
+        '<main><p>intro<br>1<span>.</span> one<br>2<i>)</i> two</p></main>',
+        url,
+        ExtractionOptions(),
+      );
+      expect(page.markdown, contains(r'1\. one'));
+      expect(
+        page.markdown.split('\n').where(RegExp(r'^\d+[.)] ').hasMatch),
+        isEmpty,
+      );
+    });
+
+    test('links and bases with invalid ports are ignored', () {
+      final page = extractHtml(
+        '<head><base href="http://h.example:99999999999999999999/"></head>'
+        '<main><p>Evidence <a href="/docs/getting started">docs</a> and '
+        '<a href="http://a.example:65536/">port</a></p></main>',
+        url,
+        ExtractionOptions(),
+      );
+      expect(
+        page.markdown,
+        contains('[docs](<https://example.org/docs/getting%20started>)'),
+      );
+      expect(page.markdown, isNot(contains('65536')));
+    });
+
+    test('language metadata is bounded and single-line', () {
+      final page = extractHtml(
+        '<html lang="${'x' * 5000}\n\n# heading"><main><p>Evidence</p></main>',
+        url,
+        ExtractionOptions(),
+      );
+      expect(page.language!.runes, hasLength(512));
+      expect(page.language, isNot(contains('\n')));
+    });
+  });
+
   group('response decoding', () {
+    test('meta charset declarations are honoured or rejected explicitly', () {
+      final latin = extractResponse(
+        [
+          ...ascii.encode('<meta charset="windows-1252"><main><p>caf'),
+          0xe9,
+          ...ascii.encode(' cr'),
+          0xe8,
+          ...ascii.encode('me</p></main>'),
+        ],
+        'text/html',
+        url,
+        ExtractionOptions(),
+      );
+      expect(latin.markdown, 'café crème');
+      expect(latin.warnings, isEmpty);
+      final equivalent = extractResponse(
+        [
+          ...ascii.encode(
+            '<meta http-equiv="Content-Type" '
+            'content="text/html; charset=ISO-8859-1"><main><p>na',
+          ),
+          0xef,
+          ...ascii.encode('ve</p></main>'),
+        ],
+        'text/html',
+        url,
+        ExtractionOptions(),
+      );
+      expect(equivalent.markdown, 'naïve');
+      expect(
+        () => extractResponse(
+          ascii.encode('<meta charset="shift_jis"><main><p>x</p></main>'),
+          'text/html',
+          url,
+          ExtractionOptions(),
+        ),
+        throwsA(_errorCode('unsupported_encoding')),
+      );
+    });
+
+    test('charset labels follow the WHATWG Encoding Standard', () {
+      for (final label in [' UTF-8 ', 'unicode-1-1-utf-8', '"utf8"']) {
+        final page = extractResponse(
+          utf8.encode('<main><p>é</p></main>'),
+          'text/html; charset=$label',
+          url,
+          ExtractionOptions(),
+        );
+        expect(page.markdown, 'é', reason: label);
+      }
+      expect(
+        () => extractResponse(
+          ascii.encode('<main><p>x</p></main>'),
+          'text/html; charset=${'x' * 3000}',
+          url,
+          ExtractionOptions(),
+        ),
+        throwsA(
+          isA<ResearchException>().having(
+            (error) => error.message.length,
+            'message length',
+            lessThan(100),
+          ),
+        ),
+      );
+    });
+
     test(
       'preserves literal plain text without interpreting HTML or Markdown',
       () {

@@ -2,6 +2,7 @@ import 'package:test/test.dart';
 import 'package:web_research/tokenizer.dart';
 import 'package:web_research/src/config.dart';
 import 'package:web_research/src/models.dart';
+import 'package:web_research/src/processing/markdown.dart';
 import 'package:web_research/src/processing/rank.dart';
 
 ExtractedPage page(
@@ -117,6 +118,37 @@ void main() {
   });
 
   group('Markdown context budgets', () {
+    test('an unterminated fence in one source cannot capture the next', () {
+      final context = packContext(
+        ranked([
+          page('open', 'Evidence before.\n\n```**\nunterminated evidence'),
+          page('next', 'Evidence after the separator.'),
+        ]),
+        ContextOptions(),
+      );
+      expect(context.selectedUrls, hasLength(2));
+      String? fence;
+      for (final line in context.text.split('\n')) {
+        if (line.startsWith('## Source ') || line == '---') {
+          expect(fence, isNull, reason: line);
+        }
+        if (fence case final String open) {
+          if (closesFence(line, open)) fence = null;
+        } else {
+          fence = openingFence(line);
+        }
+      }
+      expect(fence, isNull);
+    });
+
+    test('code spans that start a line are not treated as fences', () {
+      expect(openingFence('``` ``x ```'), isNull);
+      expect(openingFence('```dart'), '```');
+      expect(openingFence('~~~ `a`'), '~~~');
+      expect(closeOpenFence('``` ``x ```\ntext'), '``` ``x ```\ntext');
+      expect(closeOpenFence('````\ncode'), '````\ncode\n````');
+    });
+
     test('counts source labels, URLs, and document separators', () {
       final results = ranked([
         page('a', 'First evidence paragraph.'),

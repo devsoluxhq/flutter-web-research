@@ -36,6 +36,7 @@ void main() {
       'http://machine.local/',
       'http://name:secret@example.com/',
       'file:///tmp/secret',
+      'http://example.com:99999999999999999999/',
     ]) {
       test('rejects $value', () {
         expect(

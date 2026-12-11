@@ -12,8 +12,11 @@ import '../errors.dart';
 Map<String, Object?> parseSearchJob(Map<String, Object?> job) {
   final bytes = _bytes(job['body']);
   final provider = _requiredString(job['provider'], 'provider');
-  final requestedLimit = job['limit'];
-  final limit = requestedLimit is int ? requestedLimit.clamp(0, 100) : 8;
+  final limit = switch (job['limit']) {
+    // dart2wasm workers receive JavaScript numbers as doubles.
+    final num value when value.isFinite => value.toInt().clamp(0, 100),
+    _ => 8,
+  };
   if (limit == 0) return <String, Object?>{'hits': <Object?>[]};
   return switch (job['format']) {
     'serper' => _serper(bytes, provider, limit),
@@ -71,8 +74,8 @@ Map<String, Object?> _serper(List<int> bytes, String provider, int limit) {
     final snippet = entry['snippet'];
     hits.add(<String, Object?>{
       'url': url.toString(),
-      'title': title is String ? _collapseWhitespace(title) : '',
-      'snippet': snippet is String ? _collapseWhitespace(snippet) : '',
+      'title': title is String ? _field(title, _maxTitle) : '',
+      'snippet': snippet is String ? _field(snippet, _maxSnippet) : '',
       'provider': provider,
       'rank': index + 1,
       'sources': <String>[provider],
@@ -151,19 +154,19 @@ Map<String, Object?> _html(
     if (url == null) continue;
     if (job['format'] == 'duckduckgo') {
       if (_duckDuckGoHost(url.host) && url.path.startsWith('/l/')) {
-        url = _httpUri(url.queryParameters['uddg']);
+        url = _httpUri(_queryParameter(url, 'uddg'));
       } else if (_duckDuckGoHost(url.host)) {
         // Exclude ads, internal navigation, and unrecognized redirect forms.
         continue;
       }
     }
     if (url == null || !seen.add(url.toString())) continue;
-    final titleText = _collapseWhitespace(title?.text ?? link?.text ?? '');
+    final titleText = _field(title?.text ?? link?.text ?? '', _maxTitle);
     if (titleText.isEmpty) continue;
     hits.add(<String, Object?>{
       'url': url.toString(),
       'title': titleText,
-      'snippet': _collapseWhitespace(snippet?.text ?? ''),
+      'snippet': _field(snippet?.text ?? '', _maxSnippet),
       'provider': provider,
       'rank': index + 1,
       'sources': <String>[provider],
@@ -175,20 +178,54 @@ Map<String, Object?> _html(
 bool _duckDuckGoHost(String host) =>
     host == 'duckduckgo.com' || host.endsWith('.duckduckgo.com');
 
+// The engine rejects a provider's whole result set when one hit exceeds these
+// bounds, so the built-in parsers skip or truncate oversized hits first.
+const _maxUrl = 8192;
+const _maxTitle = 8192;
+const _maxSnippet = 16384;
+
 Uri? _httpUri(Object? value, {Uri? base}) {
-  if (value is! String || value.trim().isEmpty || value.length > 8192) {
+  if (value is! String || value.trim().isEmpty || value.length > _maxUrl) {
     return null;
   }
   final uri = Uri.tryParse(value.trim());
   if (uri == null) return null;
-  final resolved = base?.resolveUri(uri) ?? uri;
-  if ((resolved.scheme != 'http' && resolved.scheme != 'https') ||
-      resolved.host.isEmpty ||
-      resolved.userInfo.isNotEmpty ||
-      resolved.authority.contains('@')) {
+  try {
+    final resolved = (base?.resolveUri(uri) ?? uri).removeFragment();
+    if ((resolved.scheme != 'http' && resolved.scheme != 'https') ||
+        resolved.host.isEmpty ||
+        resolved.userInfo.isNotEmpty ||
+        resolved.authority.contains('@') ||
+        (resolved.hasPort && (resolved.port < 1 || resolved.port > 65535)) ||
+        // Normalization percent-encodes, so measure the final form.
+        resolved.toString().length > _maxUrl) {
+      return null;
+    }
+    return resolved;
+  } on FormatException {
+    // Resolution and the port getter reject malformed authorities lazily.
     return null;
   }
-  return resolved.removeFragment();
+}
+
+/// Reads one query parameter, or null when the query is not valid UTF-8.
+String? _queryParameter(Uri uri, String name) {
+  try {
+    return uri.queryParameters[name];
+  } on FormatException {
+    return null;
+  }
+}
+
+/// Collapses whitespace and truncates to [maximum] UTF-16 code units without
+/// splitting a surrogate pair.
+String _field(String text, int maximum) {
+  final collapsed = _collapseWhitespace(text);
+  if (collapsed.length <= maximum) return collapsed;
+  var end = maximum;
+  final last = collapsed.codeUnitAt(end - 1);
+  if (last >= 0xd800 && last <= 0xdbff) end--;
+  return collapsed.substring(0, end);
 }
 
 List<int> _bytes(Object? value) {

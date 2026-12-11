@@ -5,6 +5,7 @@ import 'package:web_research/tokenizer.dart';
 
 import '../config.dart';
 import '../models.dart';
+import 'markdown.dart';
 
 /// Scores evidence and removes byte-identical Markdown documents.
 ///
@@ -301,7 +302,11 @@ String _label(String title) {
 }
 
 List<String> _markdownBlocks(String markdown) {
-  final normalized = markdown.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+  // Public callers can supply any page Markdown; an unterminated fence must
+  // not capture the separators and attribution of later sources.
+  final normalized = closeOpenFence(
+    markdown.replaceAll('\r\n', '\n').replaceAll('\r', '\n'),
+  );
   if (normalized.trim().isEmpty) return const [];
   if (RegExp(r'^ {0,3}\[[^\]\n]+\]:', multiLine: true).hasMatch(normalized)) {
     return [normalized.trimRight()];
@@ -315,13 +320,13 @@ List<String> _markdownBlocks(String markdown) {
       continue;
     }
     final start = index;
-    final fence = _openingFence(lines[index]);
+    final fence = openingFence(lines[index]);
     if (fence != null) {
       index++;
       while (index < lines.length) {
         final closing = lines[index];
         index++;
-        if (_closesFence(closing, fence)) {
+        if (closesFence(closing, fence)) {
           break;
         }
       }
@@ -358,7 +363,7 @@ List<String> _markdownBlocks(String markdown) {
       while (index < lines.length && lines[index].trim().isNotEmpty) {
         // Adjacent ordinary lines stay together: this also preserves complete
         // pipe tables and setext headings without needing lossy re-rendering.
-        if (_openingFence(lines[index]) != null ||
+        if (openingFence(lines[index]) != null ||
             _isList(lines[index]) ||
             _isQuote(lines[index])) {
           break;
@@ -388,25 +393,9 @@ List<String> _markdownBlocks(String markdown) {
   return grouped;
 }
 
-String? _openingFence(String line) {
-  final match = RegExp(r'^ {0,3}(`{3,}|~{3,})').firstMatch(line);
-  return match?[1];
-}
-
 bool _isList(String line) =>
     RegExp(r'^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])\s').hasMatch(line);
 
 bool _isQuote(String line) => RegExp(r'^ {0,3}>').hasMatch(line);
 
 bool _isIndented(String line) => line.startsWith('  ') || line.startsWith('\t');
-
-bool _closesFence(String line, String fence) {
-  var offset = 0;
-  while (offset < line.length && line[offset] == ' ' && offset < 4) {
-    offset++;
-  }
-  if (offset > 3) return false;
-  final closing = line.substring(offset).trimRight();
-  return closing.length >= fence.length &&
-      closing.split('').every((character) => character == fence[0]);
-}

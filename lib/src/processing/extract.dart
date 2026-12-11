@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 import '../config.dart';
 import '../errors.dart';
 import '../models.dart';
+import 'markdown.dart';
 
 /// Decodes one bounded HTML response and extracts its research content.
 ///
@@ -98,7 +99,9 @@ ExtractedPage _extractHtml(
         : selected.querySelector('h1')?.text ?? '',
   );
   final renderer = _MarkdownRenderer(base, options.maxMarkdownBytes, warnings);
-  final markdown = _normalizeBlankLines(renderer.render(selected)).trim();
+  final markdown = closeOpenFence(
+    _normalizeBlankLines(renderer.render(selected)).trim(),
+  );
   if (markdown.isEmpty) {
     throw const ResearchException(
       'empty_content',
@@ -166,47 +169,104 @@ String _decodeResponse(
   if (bytes.length >= 2 && bytes[0] == 0xfe && bytes[1] == 0xff) {
     return _decodeUtf16(bytes.sublist(2), false);
   }
-  var charset = 'utf-8';
+  final declared = _contentTypeCharset(contentType);
+  final isHtml =
+      contentType.split(';').first.trim().toLowerCase() != 'text/plain';
+  var encoding = 'utf-8';
+  if (declared != null) {
+    encoding = _encodingForLabel(declared) ?? _unsupportedEncoding(declared);
+  } else if (isHtml) {
+    if (_metaCharset(bytes) case final String label) {
+      final meta = _encodingForLabel(label) ?? _unsupportedEncoding(label);
+      // A document decoded by its own meta prescan cannot be UTF-16: the
+      // declaration was readable as ASCII, so HTML treats it as UTF-8.
+      encoding = meta.startsWith('utf-16') ? 'utf-8' : meta;
+    }
+  }
+  return switch (encoding) {
+    'windows-1252' => String.fromCharCodes(
+      bytes.map((byte) => _windows1252[byte] ?? byte),
+    ),
+    'utf-16le' => _decodeUtf16(bytes, true),
+    'utf-16be' => _decodeUtf16(bytes, false),
+    _ => _decodeUtf8(bytes, warnings),
+  };
+}
+
+String? _contentTypeCharset(String contentType) {
   for (final parameter in contentType.split(';').skip(1)) {
     final equals = parameter.indexOf('=');
     if (equals < 0 ||
         parameter.substring(0, equals).trim().toLowerCase() != 'charset') {
       continue;
     }
-    charset = parameter.substring(equals + 1).trim().toLowerCase();
-    if (charset.length >= 2 &&
-        ((charset.startsWith('"') && charset.endsWith('"')) ||
-            (charset.startsWith("'") && charset.endsWith("'")))) {
-      charset = charset.substring(1, charset.length - 1);
+    var label = parameter.substring(equals + 1).trim();
+    if (label.length >= 2 &&
+        ((label.startsWith('"') && label.endsWith('"')) ||
+            (label.startsWith("'") && label.endsWith("'")))) {
+      label = label.substring(1, label.length - 1);
     }
-    break;
+    return label;
   }
-  switch (charset) {
-    case 'utf-8':
-    case 'utf8':
-      return _decodeUtf8(bytes, warnings);
-    case 'windows-1252':
-    case 'cp1252':
-    case 'iso-8859-1':
-    case 'iso_8859-1':
-    case 'latin1':
-    case 'latin-1':
-    case 'us-ascii':
-    case 'ascii':
-      // HTML's legacy Latin-1/ASCII labels use the Windows-1252 mapping.
-      return String.fromCharCodes(
-        bytes.map((byte) => _windows1252[byte] ?? byte),
-      );
-    case 'utf-16le':
-      return _decodeUtf16(bytes, true);
-    case 'utf-16be':
-      return _decodeUtf16(bytes, false);
-    default:
-      throw ResearchException(
-        'unsupported_encoding',
-        'Unsupported HTML character encoding: $charset.',
-      );
-  }
+  return null;
+}
+
+/// Finds a `<meta charset>` or `http-equiv` charset in the first 1024 bytes,
+/// as the HTML encoding prescan does.
+String? _metaCharset(List<int> bytes) {
+  final head = String.fromCharCodes(bytes.take(1024));
+  return _metaCharsetPattern.firstMatch(head)?[1];
+}
+
+final _metaCharsetPattern = RegExp(
+  r"""<meta\b[^>]*?charset\s*=\s*["']?\s*([A-Za-z0-9._:-]+)""",
+  caseSensitive: false,
+);
+
+/// Maps a WHATWG Encoding Standard label to a supported encoding.
+String? _encodingForLabel(String label) => switch (label.trim().toLowerCase()) {
+  'unicode-1-1-utf-8' ||
+  'unicode11utf8' ||
+  'unicode20utf8' ||
+  'utf-8' ||
+  'utf8' ||
+  'x-unicode20utf8' => 'utf-8',
+  // HTML decodes its Latin-1 and ASCII labels as Windows-1252.
+  'ansi_x3.4-1968' ||
+  'ascii' ||
+  'cp1252' ||
+  'cp819' ||
+  'csisolatin1' ||
+  'ibm819' ||
+  'iso-8859-1' ||
+  'iso-ir-100' ||
+  'iso8859-1' ||
+  'iso88591' ||
+  'iso_8859-1' ||
+  'iso_8859-1:1987' ||
+  'l1' ||
+  'latin1' ||
+  'us-ascii' ||
+  'windows-1252' ||
+  'x-cp1252' => 'windows-1252',
+  'csunicode' ||
+  'iso-10646-ucs-2' ||
+  'ucs-2' ||
+  'unicode' ||
+  'unicodefeff' ||
+  'utf-16' ||
+  'utf-16le' => 'utf-16le',
+  'unicodefffe' || 'utf-16be' => 'utf-16be',
+  _ => null,
+};
+
+Never _unsupportedEncoding(String label) {
+  final shown = label.trim();
+  throw ResearchException(
+    'unsupported_encoding',
+    'Unsupported HTML character encoding: '
+        '${shown.length > 40 ? '${shown.substring(0, 40)}…' : shown}.',
+  );
 }
 
 String _decodeUtf8(List<int> bytes, List<String> warnings) {
@@ -340,9 +400,10 @@ _Metadata _metadata(Document document) {
         values['datepublished'] ??
         values['date'],
     modifiedAt: values['article:modified_time'] ?? values['datemodified'],
-    language:
-        document.documentElement?.attributes['lang'] ??
-        values['content-language'],
+    language: switch (document.documentElement?.attributes['lang']) {
+      final String lang when lang.trim().isNotEmpty => _boundedMetadata(lang),
+      _ => values['content-language'],
+    },
   );
 }
 
@@ -731,14 +792,18 @@ final class _MarkdownRenderer {
       case 'br':
         return '  \n';
       case 'hr':
-        return '\n\n---\n\n';
+        // Not `---`: that line separates sources in packed research context.
+        return '\n\n***\n\n';
       case 'img':
-        return _escapeText(node.attributes['alt'] ?? '');
+        return _escapeText(_collapseWhitespace(node.attributes['alt'] ?? ''));
       case 'a':
         final label = _children(node);
         final target = _safeLink(node.attributes['href'], base);
         if (target == null || label.trim().isEmpty) return label;
-        return '[$label](<${_markdownDestination(target)}>)';
+        final destination = _markdownDestination(target);
+        // A link label cannot hold block content; keep the URL after it.
+        if (label.contains('\n')) return '$label\n\n<$destination>\n\n';
+        return '[$label](<$destination>)';
       case 'strong':
       case 'b':
         return _emphasis(_children(node), '**');
@@ -754,8 +819,14 @@ final class _MarkdownRenderer {
       case 'h4':
       case 'h5':
       case 'h6':
-        final level = tag.codeUnitAt(1) - 48;
-        return '\n\n${'#' * level} ${_children(node).trim()}\n\n';
+        final content = _children(node).trim();
+        if (content.isEmpty) return '';
+        // A heading is one line; block content inside it stays a block.
+        if (content.contains('\n')) return '\n\n$content\n\n';
+        // Page headings nest under the `## Source N` heading of packed context,
+        // so h1 becomes ### and no page heading can imitate that attribution.
+        final level = tag.codeUnitAt(1) - 48 + 2;
+        return '\n\n${'#' * (level > 6 ? 6 : level)} $content\n\n';
       case 'ol':
       case 'ul':
         return _list(node, ordered: tag == 'ol');
@@ -906,7 +977,9 @@ int _tableSpan(String? value) {
 
 String _emphasis(String content, String marker) {
   final trimmed = content.trim();
-  if (trimmed.isEmpty) return content;
+  // Inline markers around block content would attach to its first and last
+  // lines, turning a closing code fence into an opening one.
+  if (trimmed.isEmpty || trimmed.contains('\n')) return content;
   final leading = content.startsWith(' ') ? ' ' : '';
   final trailing = content.endsWith(' ') ? ' ' : '';
   return '$leading$marker$trimmed$marker$trailing';
@@ -927,13 +1000,19 @@ Uri? _safeLink(String? href, Uri base) {
   if (href == null || href.trim().isEmpty || href.length > 8192) return null;
   final parsed = Uri.tryParse(href.trim());
   if (parsed == null) return null;
-  final resolved = base.resolveUri(parsed);
-  if (!const {'http', 'https'}.contains(resolved.scheme) ||
-      resolved.host.isEmpty ||
-      resolved.userInfo.isNotEmpty) {
+  try {
+    final resolved = base.resolveUri(parsed);
+    if (!const {'http', 'https'}.contains(resolved.scheme) ||
+        resolved.host.isEmpty ||
+        resolved.userInfo.isNotEmpty ||
+        (resolved.hasPort && (resolved.port < 1 || resolved.port > 65535))) {
+      return null;
+    }
+    return resolved;
+  } on FormatException {
+    // Resolution and the port getter reject malformed authorities lazily.
     return null;
   }
-  return resolved;
 }
 
 String _markdownDestination(Uri uri) => uri
@@ -969,9 +1048,24 @@ String _escapeText(String text) {
         (rune == 45 ||
             rune == 43 ||
             rune == 61 ||
-            (leadingDigits > 0 && (rune == 46 || rune == 41)));
+            // `.` and `)` also when the digits came from a preceding node.
+            rune == 46 ||
+            rune == 41);
     if (accidentalList ||
-        const {33, 35, 42, 60, 62, 91, 92, 93, 95, 96, 124}.contains(rune)) {
+        const {
+          33,
+          35,
+          42,
+          60,
+          62,
+          91,
+          92,
+          93,
+          95,
+          96,
+          124,
+          126,
+        }.contains(rune)) {
       out.write('\\');
     }
     out.writeCharCode(rune);
@@ -1013,21 +1107,15 @@ String _collapseWhitespace(String input) {
 String _normalizeBlankLines(String value) {
   final lines = <String>[];
   var blanks = 0;
-  var fenceLength = 0;
+  String? fence;
   for (final line in value.split('\n')) {
-    final trimmed = line.trimLeft();
-    var run = 0;
-    while (run < trimmed.length && trimmed.codeUnitAt(run) == 96) {
-      run++;
+    final open = fence;
+    if (open == null) {
+      fence = openingFence(line);
+    } else if (closesFence(line, open)) {
+      fence = null;
     }
-    if (run >= 3) {
-      if (fenceLength == 0) {
-        fenceLength = run;
-      } else if (run >= fenceLength && trimmed.substring(run).trim().isEmpty) {
-        fenceLength = 0;
-      }
-    }
-    if (fenceLength > 0 || line.trim().isNotEmpty) {
+    if (open != null || fence != null || line.trim().isNotEmpty) {
       blanks = 0;
       lines.add(line);
     } else if (++blanks <= 1) {

@@ -12,8 +12,7 @@ void validatePublicUri(Uri uri, {bool allowPrivateNetworks = false}) {
       uri.toString().length > 8192 ||
       uri.userInfo.isNotEmpty ||
       uri.authority.contains('@') ||
-      uri.port < 1 ||
-      uri.port > 65535) {
+      !_validPort(uri)) {
     throw const ResearchException(
       'network_policy',
       'Only absolute HTTP(S) URLs without credentials are permitted.',
@@ -65,6 +64,16 @@ void validatePublicUri(Uri uri, {bool allowPrivateNetworks = false}) {
       'network_policy',
       'Local and special-use host names are rejected.',
     );
+  }
+}
+
+/// Whether the effective port is 1–65535. The port getter throws for numbers
+/// beyond the integer range instead of returning them.
+bool _validPort(Uri uri) {
+  try {
+    return uri.port >= 1 && uri.port <= 65535;
+  } on FormatException {
+    return false;
   }
 }
 
