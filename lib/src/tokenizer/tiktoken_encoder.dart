@@ -12,8 +12,8 @@ import 'error/tiktoken_error.dart';
 class TiktokenEncoder {
   //
 
-  /// Instead of using this constructor, consider using the static helper functions
-  /// [Tiktoken.getEncoder] and [Tiktoken.getEncoderForModel].
+  /// Instead of using this constructor, consider using the cached encoders
+  /// returned by [Tiktoken.getEncoder].
   ///
   TiktokenEncoder({
     required this.name,

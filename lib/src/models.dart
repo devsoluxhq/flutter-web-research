@@ -87,7 +87,8 @@ final class ExtractedPage {
   );
 }
 
-/// Inputs to the documented lexical relevance formula, each in [0, 1].
+/// Inputs to the documented lexical relevance formula, each between 0 and 1
+/// inclusive.
 final class ScoreBreakdown {
   const ScoreBreakdown({
     required this.bodyCoverage,
