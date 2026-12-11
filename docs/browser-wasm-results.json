@@ -3,27 +3,27 @@
     {
       "name": "browser worker configuration is explicit",
       "passed": true,
-      "milliseconds": 0
+      "milliseconds": 1
     },
     {
       "name": "production Worker extracts DOM and preserves Unicode",
       "passed": true,
-      "milliseconds": 155
+      "milliseconds": 179
     },
     {
       "name": "production Worker ranks and packs both exact BPE budgets",
       "passed": true,
-      "milliseconds": 5188
+      "milliseconds": 5609
     },
     {
       "name": "browser BPE matches published multilingual vectors",
       "passed": true,
-      "milliseconds": 4067
+      "milliseconds": 3703
     },
     {
       "name": "cancellation terminates an observed running Worker",
       "passed": true,
-      "milliseconds": 108
+      "milliseconds": 119
     },
     {
       "name": "browser network is fail-closed by default",
@@ -38,7 +38,7 @@
     {
       "name": "explicit network opt-in retrieves CORS-permitted bytes",
       "passed": true,
-      "milliseconds": 3
+      "milliseconds": 2
     },
     {
       "name": "the browser enforces CORS on inaccessible responses",
@@ -48,7 +48,7 @@
     {
       "name": "declared and streamed browser bodies obey hard limits",
       "passed": true,
-      "milliseconds": 21
+      "milliseconds": 23
     },
     {
       "name": "browser redirects are rejected before following",
@@ -68,7 +68,7 @@
     {
       "name": "full browser research handles fusion, aliases, ranking and packing",
       "passed": true,
-      "milliseconds": 377
+      "milliseconds": 555
     }
   ],
   "passed": 14,
@@ -81,7 +81,7 @@
   },
   "target": "wasm",
   "browser": "158.0.8127.108",
-  "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
+  "workerSha256": "112e609c90bcd0d0601d539cfb4f53c132aa33adda4449b4788c9e45c628c088",
   "serverChecks": {
     "redirectWasNeverFollowed": true,
     "streamingLimitAbortedEarly": true,

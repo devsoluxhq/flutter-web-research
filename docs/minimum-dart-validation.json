@@ -2,12 +2,12 @@
   "dart": "3.14.3",
   "host": "macOS 27.2.1 darwin-arm64",
   "package": "web_research",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "analyze": "No issues found",
   "analyze_command": "dart analyze --fatal-infos",
   "tests": {
-    "total": 152,
-    "passed": 151,
+    "total": 176,
+    "passed": 175,
     "skipped": 1,
     "failed": 0,
     "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1"
@@ -16,16 +16,22 @@
     "exit_code": 0,
     "sources": 1,
     "failures": 0,
-    "chars": 267,
+    "chars": 269,
     "tokens": 53,
     "aot_exit_code": 0
   },
   "external_tokenizer_dependency": false,
   "format": {
     "exit_code": 0,
-    "files": 59,
+    "files": 58,
     "changed": 0,
     "command": "dart run tool/format.dart --check",
     "preserved_upstream_rank_files": true
+  },
+  "javascript_tests": {
+    "command": "dart test -p node test/cpu_test.dart test/extract_test.dart test/providers_test.dart test/ranking_test.dart test/tokenizer_test.dart test/wire_test.dart",
+    "runtime": "Node.js 24.24.0",
+    "passed": 115,
+    "failed": 0
   }
 }

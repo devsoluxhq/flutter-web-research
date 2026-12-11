@@ -1,7 +1,7 @@
 {
   "date": "2026-12-11",
   "package": "web_research",
-  "packageVersion": "0.1.0",
+  "packageVersion": "1.0.0",
   "flutterVersion": "3.50.3",
   "dartVersion": "3.14.3",
   "devToolsVersion": "2.61.0",
@@ -22,7 +22,7 @@
   "dependencyResolution": {
     "passed": true,
     "selectedVersions": {
-      "web_research": "0.1.0",
+      "web_research": "1.0.0",
       "characters": "1.4.1",
       "crypto": "3.0.8",
       "html": "0.15.8",
@@ -66,7 +66,7 @@
     "javascript": {
       "usedWasm": false,
       "usedJavaScript": true,
-      "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
+      "workerSha256": "112e609c90bcd0d0601d539cfb4f53c132aa33adda4449b4788c9e45c628c088",
       "target": "web-js",
       "browser": "158.0.8127.108",
       "messages": [
@@ -94,7 +94,7 @@
     "wasm": {
       "usedWasm": true,
       "usedJavaScript": false,
-      "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
+      "workerSha256": "112e609c90bcd0d0601d539cfb4f53c132aa33adda4449b4788c9e45c628c088",
       "target": "web-wasm",
       "browser": "158.0.8127.108",
       "messages": [

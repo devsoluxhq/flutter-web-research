@@ -1,4 +1,4 @@
-# Browser validation for web_research 0.1.0
+# Browser validation for web_research 1.0.0
 
 The browser integration suite uses a real headless Chromium process and the
 compiled production Dart worker. It verifies the complete research pipeline
@@ -16,8 +16,8 @@ result snapshots are included as
 [`browser-javascript-results.json`](browser-javascript-results.json) and
 [`browser-wasm-results.json`](browser-wasm-results.json).
 
-The production worker rebuilt with Dart 3.14.3 is **6,433,026 bytes**, with
-SHA-256 `2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49`.
+The production worker rebuilt with Dart 3.14.3 is **6,436,678 bytes**, with
+SHA-256 `112e609c90bcd0d0601d539cfb4f53c132aa33adda4449b4788c9e45c628c088`.
 Both result snapshots record this exact fingerprint and all 18 tokenizer
 integration assertions passing. These measurements describe the Dart 3.14.3
 optimized JavaScript artifact; another compiler version may produce different
