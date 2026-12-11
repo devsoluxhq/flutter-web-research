@@ -248,4 +248,4 @@ See [docs/architecture.md](docs/architecture.md) for scoring, limits, and bounda
 
 ## License
 
-Released under the [MIT License](LICENSE), copyright 2026 DevSolux. The integrated tokenizer in `lib/src/tokenizer/` is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg; its BSD-2-Clause notice is reproduced in [LICENSE](LICENSE). Dependency licenses remain their respective authors' licenses.
+Released under the [MIT License](LICENSE), copyright 2026 DevSolux. The integrated tokenizer in `lib/src/tokenizer/` is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg; its BSD-2-Clause notice is kept in [lib/src/tokenizer/LICENSE](lib/src/tokenizer/LICENSE). Dependency licenses remain their respective authors' licenses.

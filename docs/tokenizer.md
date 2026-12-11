@@ -64,7 +64,7 @@ The integration retains `Tiktoken`, `TiktokenEncoder`, `TiktokenEncodingType`, `
 | `lib/src/tokenizer/ranks/cl100k_base/` | All 11 populated upstream cl100k vocabulary files |
 | `lib/src/tokenizer/ranks/o200k_base/` | All 20 populated upstream o200k vocabulary files |
 
-The source is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg, licensed under BSD-2-Clause. Its copyright notice and license are reproduced in the repository's [LICENSE](../LICENSE), which also covers the compiled worker.
+The source is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg, licensed under BSD-2-Clause. Its copyright notice and license are kept in [lib/src/tokenizer/LICENSE](../lib/src/tokenizer/LICENSE), which also covers the compiled worker.
 
 All **31 populated vocabulary files** remain byte-for-byte identical to the published 1.2.1 archive. The unused `ranks/index.dart` and its two empty `*.tiktoken.dart` imports are omitted; the functional constructors import the populated split vocabularies directly. Generated vocabulary files are preserved verbatim rather than reformatted. Strict static analysis still covers them.
 
