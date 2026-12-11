@@ -7,12 +7,10 @@
   "analyze_command": "dart analyze --fatal-infos",
   "tests": {
     "total": 152,
-    "passed": 150,
+    "passed": 151,
     "skipped": 1,
-    "failed": 1,
-    "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1",
-    "failed_test": "native transport HTTPS uses pinned DNS while validating the original TLS hostname",
-    "failed_reason": "macOS platform certificate evaluation rejects the self-signed test fixture (no serverAuth extended key usage, 10-year validity); the same failure occurs before and after the SDK upgrade and is independent of the library code"
+    "failed": 0,
+    "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1"
   },
   "offline_example": {
     "exit_code": 0,

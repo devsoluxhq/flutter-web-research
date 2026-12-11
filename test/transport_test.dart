@@ -519,23 +519,31 @@ void main() {
 }
 
 // Locally generated test-only key/certificate; never used outside this fixture.
+// macOS evaluates TLS server certificates with the platform trust service, which
+// requires the serverAuth extended key usage and at most 825 days of validity.
+// Valid until 2029-03-15. Regenerate with:
+//   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+//     -keyout key.pem -out cert.pem -days 825 -subj /CN=secure.example \
+//     -addext "basicConstraints=critical,CA:TRUE" \
+//     -addext "subjectAltName=DNS:secure.example" \
+//     -addext "extendedKeyUsage=serverAuth"
 const _testCertificate = '''
 -----BEGIN CERTIFICATE-----
-MIIBozCCAUigAwIBAgIUWUvcyYm8AeRjYV/Xeu8ADBBMxr8wCgYIKoZIzj0EAwIw
-GTEXMBUGA1UEAwwOc2VjdXJlLmV4YW1wbGUwHhcNMjYwOTE3MTMxNjA4WhcNMzYw
-OTE0MTMxNjA4WjAZMRcwFQYDVQQDDA5zZWN1cmUuZXhhbXBsZTBZMBMGByqGSM49
-AgEGCCqGSM49AwEHA0IABI2NzMQUMzhuKEzIQio0YHNh7tJd3DJWEY2qEgUCkO/a
-+deMdfi99zM8KG4GnEGkXSjo+8LBFbT2Asa6nEs9H1WjbjBsMB0GA1UdDgQWBBQS
-Y/Qg3lFm2Upxc1ys1Co9HuKaWzAfBgNVHSMEGDAWgBQSY/Qg3lFm2Upxc1ys1Co9
-HuKaWzAPBgNVHRMBAf8EBTADAQH/MBkGA1UdEQQSMBCCDnNlY3VyZS5leGFtcGxl
-MAoGCCqGSM49BAMCA0kAMEYCIQCv1BsZpymmIl9st0+PD5vn1bpU/ajkZF7wV2u+
-P2B3jwIhANFR8FUsx7eullRZeX4liwWx692GDMN6Ai4UBow7ruEi
+MIIBljCCATygAwIBAgIUc3QxNkIUQOsSMEwUzo6MshA5A34wCgYIKoZIzj0EAwIw
+GTEXMBUGA1UEAwwOc2VjdXJlLmV4YW1wbGUwHhcNMjYxMjExMTIxODA5WhcNMjkw
+MzE1MTIxODA5WjAZMRcwFQYDVQQDDA5zZWN1cmUuZXhhbXBsZTBZMBMGByqGSM49
+AgEGCCqGSM49AwEHA0IABL2GJ/PW1NGTIVBM5EZFGakFryx7F6XCFmTYAzjECudJ
+m+FQwhW5GBZgRxP7J56g9koy+1sb16U2hQFSeOatNXKjYjBgMB0GA1UdDgQWBBR8
+4KOCBOhSAP+VnHp8S1YSF9TRDjAPBgNVHRMBAf8EBTADAQH/MBkGA1UdEQQSMBCC
+DnNlY3VyZS5leGFtcGxlMBMGA1UdJQQMMAoGCCsGAQUFBwMBMAoGCCqGSM49BAMC
+A0gAMEUCIG+JbyftnHjbdJYcMGi8jLFuQUdcB09n9b2JLn0Z6XqoAiEA89viHwj7
+DhVvLkrGCjxHk4GnazSeYDXCF6aroS7Jdmc=
 -----END CERTIFICATE-----
 ''';
 const _testPrivateKey = '''
 -----BEGIN PRIVATE KEY-----
-MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgIXzTIg6AqzJvcvkl
-+RbD5UK6p5cSX5N+BPZ9AwIoltShRANCAASNjczEFDM4bihMyEIqNGBzYe7SXdwy
-VhGNqhIFApDv2vnXjHX4vfczPChuBpxBpF0o6PvCwRW09gLGupxLPR9V
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgYgwk8icGs+Qxozu/
+Oav+tr9U/rLesKQPfbrhjftfuQuhRANCAAS9hifz1tTRkyFQTORGRRmpBa8sexel
+whZk2AM4xArnSZvhUMIVuRgWYEcT+yeeoPZKMvtbG9elNoUBUnjmrTVy
 -----END PRIVATE KEY-----
 ''';

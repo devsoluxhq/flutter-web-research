@@ -7,7 +7,7 @@ This record describes checks performed on the delivered package. It is not an in
 | Check | Result |
 | --- | --- |
 | Declared Dart SDK | `^3.14.3` (language version 3.14) |
-| Minimum and primary SDK, Dart 3.14.3 bundled with Flutter 3.50.3, macOS arm64 | Dependency resolution, `dart analyze --fatal-infos`, and formatting passed; 150 of 152 native tests passed, one optional public-network test skipped, and one HTTPS fixture test failed on macOS only (see below) |
+| Minimum and primary SDK, Dart 3.14.3 bundled with Flutter 3.50.3, macOS arm64 | Dependency resolution, `dart analyze --fatal-infos`, and formatting passed; 151 of 152 native tests passed and one optional public-network test skipped |
 | Current Flutter stable, official Flutter 3.50.3 / Dart 3.14.3 | Consumer dependency resolution and `flutter analyze --fatal-infos --fatal-warnings` passed; all 4 native Flutter tests passed, using real isolates and widget rendering |
 | Flutter release Web applications | JavaScript and WebAssembly builds passed; both actual applications ran successfully in Chrome, using both encodings and terminating all 4 created research workers per run |
 | Native AOT | `example/offline.dart` compiled to a macOS arm64 executable and ran the actual isolate/extraction/ranking/BPE pipeline; output was 267 Unicode characters and 53 cl100k tokens under a 256-token limit |
@@ -22,7 +22,7 @@ Exact Flutter SDK, dependency, build, and runtime results are in [flutter-valida
 
 HTTPS tests run a real local TLS server. They confirm success with an explicitly trusted test certificate, original-hostname validation against the pinned connection, hostname mismatch rejection, untrusted-certificate rejection, encrypted request bodies, and TCP closure during a stalled TLS handshake. The test certificate and key are public test fixtures, not application credentials. The default library uses the platform's normal trusted roots.
 
-On macOS, the test `HTTPS uses pinned DNS while validating the original TLS hostname` fails during the TLS handshake with `CERTIFICATE_VERIFY_FAILED: application verification failure`. `dart:io` delegates certificate evaluation to the platform trust service on macOS, which rejects the embedded self-signed fixture because it has no `serverAuth` extended key usage and a ten-year validity period. A probe certificate with `serverAuth` and a 365-day validity passed the same handshake; the same failure occurred before and after the SDK upgrade. The previously recorded passing runs were on Linux. The fixture has not been changed as part of the SDK upgrade.
+On macOS, `dart:io` delegates certificate evaluation to the platform trust service, which requires TLS server certificates to carry the `serverAuth` extended key usage and to be valid for at most 825 days. The earlier ten-year fixture without that usage failed there with `CERTIFICATE_VERIFY_FAILED: application verification failure` while passing on Linux. The fixture in `test/transport_test.dart` now meets both requirements and is valid until **2029-03-15**; its comment contains the `openssl` command to regenerate it before then.
 
 The optional public `https://example.com/` test remains opt-in through `WEB_RESEARCH_LIVE_TESTS=1` and was skipped. Live Serper or DuckDuckGo availability was not validated with production credentials or relied on by deterministic tests.
 

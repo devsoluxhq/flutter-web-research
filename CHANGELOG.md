@@ -17,3 +17,6 @@
   dependency.
 - CI: pinned Dart 3.14.3 as the minimum SDK and Flutter 3.50.3, and runs
   `flutter analyze --fatal-infos --fatal-warnings`.
+- Regenerated the HTTPS test certificate with the `serverAuth` extended key usage
+  and an 825-day validity (until 2029-03-15) so the macOS platform trust service
+  accepts it.

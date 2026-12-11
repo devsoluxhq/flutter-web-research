@@ -132,11 +132,11 @@ documented in `test/assets/README.md`. Replace the `docs/*.json` result snapshot
 only with real outputs from the current run, and update the worker size/SHA-256
 in `docs/browser-validation.md`.
 
-Known host caveat: on macOS, the test `HTTPS uses pinned DNS while validating the
-original TLS hostname` fails because the platform trust service rejects the
-self-signed fixture (no `serverAuth` EKU, validity over 825 days). This is not
-an upgrade regression. Compare it against the pre-upgrade baseline; never weaken
-or skip it to get a pass.
+TLS fixture: the self-signed `secure.example` certificate in
+`test/transport_test.dart` must keep the `serverAuth` extended key usage and at
+most 825 days of validity, or the macOS platform trust service rejects it. It is
+valid until 2029-03-15; regenerate it with the `openssl` command in its comment
+before then. Never weaken or skip the HTTPS tests to get a pass.
 
 Report unavailable targets (Android, iOS, desktop runners are not present) as
 unverified, never as passed. Do not sign, publish, deploy, commit, or push without
