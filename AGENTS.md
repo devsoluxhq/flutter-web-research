@@ -27,6 +27,7 @@ consumer in `example/flutter_app`. Read `README.md`, `docs/architecture.md`, and
 dart run tool/format.dart --check
 dart analyze --fatal-infos
 dart test
+dart test -p node test/cpu_test.dart test/extract_test.dart test/providers_test.dart test/ranking_test.dart test/tokenizer_test.dart test/wire_test.dart
 ```
 
 In `example/flutter_app`:

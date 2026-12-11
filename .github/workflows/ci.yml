@@ -18,6 +18,13 @@ jobs:
       - run: dart run tool/format.dart --check
       - run: dart analyze --fatal-infos
       - run: dart test --reporter expanded
+      # The browser worker is compiled with dart2js, whose numbers behave
+      # differently from the VM's; run the platform-independent suites there too.
+      - name: Platform-independent tests compiled to JavaScript
+        run: >-
+          dart test -p node --reporter expanded
+          test/cpu_test.dart test/extract_test.dart test/providers_test.dart
+          test/ranking_test.dart test/tokenizer_test.dart test/wire_test.dart
       - run: dart compile js -O2 --no-source-maps tool/web_worker.dart -o web/web_research_worker.js
       - run: dart compile exe example/offline.dart -o offline-check
       - run: ./offline-check
