@@ -95,9 +95,8 @@ final class RankingOptions {
     nearDuplicateThreshold: wireDouble(json['nearDuplicateThreshold']),
     maxLinkDensity: wireDouble(json['maxLinkDensity']),
     maxRepetitionRatio: wireDouble(json['maxRepetitionRatio']),
-    sourcePriorities: wireMap(
-      json['sourcePriorities'],
-    ).map((k, v) => MapEntry(k, wireDouble(v))),
+    sourcePriorities: wireMap(json['sourcePriorities'])
+        .map((k, v) => MapEntry(k, wireDouble(v))),
   );
 }
 

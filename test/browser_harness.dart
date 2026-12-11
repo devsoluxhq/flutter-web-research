@@ -388,68 +388,64 @@ Future<void> main() async {
     }
   });
 
-  await _test(
-    'full browser research handles fusion, aliases, ranking and packing',
-    () async {
-      final engine = ResearchEngine.builder()
-          .config(
-            ResearchConfig(
-              allowPrivateNetworks: true,
-              allowBrowserManagedNetwork: true,
-              webWorkerUri: worker,
-            ),
-          )
-          .searchConfig(
-            WebSearchConfig(
-              providers: [
-                HtmlSearchProvider(
-                  id: 'fixture',
-                  endpoint: api.resolve('/serp'),
-                  resultSelector: '.result',
-                  snippetSelector: '.snippet',
-                ),
-              ],
-            ),
-          )
-          .build();
-      try {
-        final report = await engine.research('research evidence');
-        _check(
-          report.failures.isEmpty,
-          'Browser pipeline produced failures: ${report.failures.map((item) => item.code)}',
-        );
-        _check(
-          report.searchOutcomes['fixture']?.status == ProviderStatus.success,
-          'The DOM search provider failed.',
-        );
-        _check(
-          report.sources.length == 2,
-          'Exact copy deduplication did not retain two unique documents.',
-        );
-        _check(
-          report.sources.expand((source) => source.exactCopies).length == 1,
-          'Exact aliases were not preserved.',
-        );
-        _check(
-          report.context.text.contains('Research evidence'),
-          'Packed browser evidence is empty.',
-        );
-        _check(
-          report.context.chars <= engine.config.context.maxCharacters,
-          'Browser context exceeded its character cap.',
-        );
-        _check(
-          report.sources.every(
-            (source) =>
-                !source.page.url.hasFragment && source.page.url.hasQuery,
+  await _test('full browser research handles fusion, aliases, ranking and packing', () async {
+    final engine = ResearchEngine.builder()
+        .config(
+          ResearchConfig(
+            allowPrivateNetworks: true,
+            allowBrowserManagedNetwork: true,
+            webWorkerUri: worker,
           ),
-          'Fusion removed semantic query parameters or retained fragments.',
-        );
-      } finally {
-        await engine.close();
-      }
-    },
-  );
+        )
+        .searchConfig(
+          WebSearchConfig(
+            providers: [
+              HtmlSearchProvider(
+                id: 'fixture',
+                endpoint: api.resolve('/serp'),
+                resultSelector: '.result',
+                snippetSelector: '.snippet',
+              ),
+            ],
+          ),
+        )
+        .build();
+    try {
+      final report = await engine.research('research evidence');
+      _check(
+        report.failures.isEmpty,
+        'Browser pipeline produced failures: ${report.failures.map((item) => item.code)}',
+      );
+      _check(
+        report.searchOutcomes['fixture']?.status == ProviderStatus.success,
+        'The DOM search provider failed.',
+      );
+      _check(
+        report.sources.length == 2,
+        'Exact copy deduplication did not retain two unique documents.',
+      );
+      _check(
+        report.sources.expand((source) => source.exactCopies).length == 1,
+        'Exact aliases were not preserved.',
+      );
+      _check(
+        report.context.text.contains('Research evidence'),
+        'Packed browser evidence is empty.',
+      );
+      _check(
+        report.context.chars <= engine.config.context.maxCharacters,
+        'Browser context exceeded its character cap.',
+      );
+      _check(
+        report.sources.every(
+          (source) => !source.page.url.hasFragment && source.page.url.hasQuery,
+        ),
+        'Fusion removed semantic query parameters or retained fragments.',
+      );
+    } finally {
+      await engine.close();
+    }
+  });
 
   _browserResult = <String, Object?>{
     'tests': _results,

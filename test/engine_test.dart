@@ -609,41 +609,38 @@ void main() {
       expect(transport.requests, isEmpty);
     },
   );
-  test(
-    'an uncooperative transport cannot hold the engine past its logical deadline',
-    () async {
-      final pendingResponse = Completer<TransportResponse>();
-      final transport = _FixtureTransport(
-        (request, token) => pendingResponse.future,
+  test('an uncooperative transport cannot hold the engine past its logical deadline', () async {
+    final pendingResponse = Completer<TransportResponse>();
+    final transport = _FixtureTransport(
+      (request, token) => pendingResponse.future,
+    );
+    final engine = ResearchEngine.builder()
+        .transport(transport)
+        .config(
+          ResearchConfig(
+            requestTimeout: const Duration(milliseconds: 250),
+            researchTimeout: const Duration(seconds: 3),
+          ),
+        )
+        .build();
+    addTearDown(engine.close);
+    try {
+      final report = await engine
+          .researchUrls('Dart evidence', [_uri('/uncooperative')])
+          .timeout(const Duration(seconds: 5));
+      expect(report.sources, isEmpty);
+      expect(report.failures.single.code, 'timeout');
+      expect(pendingResponse.isCompleted, isFalse);
+      await engine.close().timeout(const Duration(seconds: 2));
+      expect(transport.closeCalls, 1);
+    } finally {
+      // A custom transport owns its physical work. Let this fixture settle after
+      // verifying that the engine stopped waiting for it.
+      pendingResponse.complete(
+        _response(_uri('/uncooperative'), _article('late')),
       );
-      final engine = ResearchEngine.builder()
-          .transport(transport)
-          .config(
-            ResearchConfig(
-              requestTimeout: const Duration(milliseconds: 250),
-              researchTimeout: const Duration(seconds: 3),
-            ),
-          )
-          .build();
-      addTearDown(engine.close);
-      try {
-        final report = await engine
-            .researchUrls('Dart evidence', [_uri('/uncooperative')])
-            .timeout(const Duration(seconds: 5));
-        expect(report.sources, isEmpty);
-        expect(report.failures.single.code, 'timeout');
-        expect(pendingResponse.isCompleted, isFalse);
-        await engine.close().timeout(const Duration(seconds: 2));
-        expect(transport.closeCalls, 1);
-      } finally {
-        // A custom transport owns its physical work. Let this fixture settle after
-        // verifying that the engine stopped waiting for it.
-        pendingResponse.complete(
-          _response(_uri('/uncooperative'), _article('late')),
-        );
-      }
-    },
-  );
+    }
+  });
 
   test(
     'a synchronous transport-close failure still disposes the CPU executor',

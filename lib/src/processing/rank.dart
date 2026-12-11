@@ -213,9 +213,9 @@ ResearchContext packContext(
       if (nextCharacters > options.maxCharactersPerSource ||
           prefixCharacters + nextCharacters > options.maxCharacters ||
           (budget != null &&
-              encoderFor(
-                    budget.encoding,
-                  ).encodeOrdinary('$heading\n\n$block').length >
+              encoderFor(budget.encoding)
+                      .encodeOrdinary('$heading\n\n$block')
+                      .length >
                   budget.maxTokensPerSource)) {
         omittedBlocks++;
         continue;

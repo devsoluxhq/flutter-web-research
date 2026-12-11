@@ -149,33 +149,37 @@ void main() {
     });
   });
 
-  test('native worker extracts DOM content and returns typed evidence', () async {
-    final executor = createDefaultCpuExecutor(maxWorkers: 1);
-    addTearDown(executor.close);
-    final output = await executor.execute({
-      'operation': 'extract',
-      'body': Uint8List.fromList(
-        utf8.encode(
-          '<html><head><title>Worker evidence</title></head><body>'
-          '<nav>Unwanted navigation</nav><main><h1>Worker evidence</h1>'
-          '<p>Background parsing preserves useful evidence.</p></main></body></html>',
+  test(
+    'native worker extracts DOM content and returns typed evidence',
+    () async {
+      final executor = createDefaultCpuExecutor(maxWorkers: 1);
+      addTearDown(executor.close);
+      final output = await executor.execute({
+        'operation': 'extract',
+        'body': Uint8List.fromList(
+          utf8.encode(
+            '<html><head><title>Worker evidence</title></head><body>'
+            '<nav>Unwanted navigation</nav><main><h1>Worker evidence</h1>'
+            '<p>Background parsing preserves useful evidence.</p></main></body></html>',
+          ),
         ),
-      ),
-      'url': 'https://example.com/a',
-      'contentType': 'text/html',
-      'options': ExtractionOptions().toJson(),
-      'fetchedAt': '2026-09-17T00:00:00Z',
-    }, cancellationToken: CancellationToken());
-    final page = ExtractedPage.fromJson(validateCpuMap(output['page']));
-    expect(page.title, 'Worker evidence');
-    expect(
-      page.markdown,
-      contains('Background parsing preserves useful evidence.'),
-    );
-    expect(page.markdown, isNot(contains('Unwanted navigation')));
-    expect(page.url, Uri.parse('https://example.com/a'));
-    expect(page.fetchedAt, DateTime.utc(2026, 9, 17));
-  }, testOn: 'vm');
+        'url': 'https://example.com/a',
+        'contentType': 'text/html',
+        'options': ExtractionOptions().toJson(),
+        'fetchedAt': '2026-09-17T00:00:00Z',
+      }, cancellationToken: CancellationToken());
+      final page = ExtractedPage.fromJson(validateCpuMap(output['page']));
+      expect(page.title, 'Worker evidence');
+      expect(
+        page.markdown,
+        contains('Background parsing preserves useful evidence.'),
+      );
+      expect(page.markdown, isNot(contains('Unwanted navigation')));
+      expect(page.url, Uri.parse('https://example.com/a'));
+      expect(page.fetchedAt, DateTime.utc(2026, 9, 17));
+    },
+    testOn: 'vm',
+  );
 
   test(
     'native close waits for spawning isolates and cancels queued jobs',
