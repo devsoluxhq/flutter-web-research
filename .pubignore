@@ -18,3 +18,8 @@ example/flutter_app/web/web_research_worker.js
 AGENTS.md
 CLAUDE.md
 .agents/
+Makefile
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

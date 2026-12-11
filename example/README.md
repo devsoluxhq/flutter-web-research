@@ -13,4 +13,4 @@ dart run example/cancellation.dart
 
 Each example closes its engine in `finally`. These executables use `dart:io` only for command-line input and output; the library itself selects native or browser implementations through conditional imports.
 
-The complete Flutter widget, ownership pattern, platform permission setup, and Web Worker deployment steps are in [docs/flutter.md](../docs/flutter.md). The sample stays in Markdown so this pure Dart package does not acquire a Flutter SDK dependency.
+A complete Flutter consumer with widget tests is in [`flutter_app/`](https://github.com/devsoluxhq/flutter-web-research/tree/v1.0.0/example/flutter_app); it is a separate package so this pure Dart library does not acquire a Flutter SDK dependency. The ownership pattern, platform permission setup, and Web Worker deployment steps are in the [Flutter integration guide](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/flutter.md).

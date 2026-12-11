@@ -7,15 +7,14 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.13.0
-  web_research:
-    path: ../web_research
+  web_research: ^1.0.0
 ```
 
 `material_ui` is only needed for the Material widgets in the example below. Flutter 3.50 deprecates `package:flutter/material.dart` in favor of the standalone `package:material_ui/material_ui.dart`; the package itself has no Flutter or design-library dependency.
 
 The package is tested with **Flutter 3.50.3 / Dart 3.14.3**, the stable release verified on **2026-12-11** against [official release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json). Detailed native test and JavaScript/WebAssembly release results are recorded in [validation.md](validation.md).
 
-Run `flutter pub get`. Use `web_research: ^1.0.0` instead of the path entry after publishing the release.
+Run `flutter pub get`. To develop against a local checkout of this repository, replace the version constraint with a `path:` dependency.
 
 ## Run the included Flutter application
 
@@ -225,7 +224,7 @@ Use HTTPS endpoints. The application's iOS/Android transport policy, enterprise 
 
 ## Browser worker deployment
 
-Compile the worker from the **`web_research` package directory**, using the same source release that the application depends on:
+The package ships a compiled worker at `web/web_research_worker.js`; the example's `tool/copy_worker.dart` copies the resolved package's worker into an application. To rebuild it, compile the worker from a **`web_research` source checkout** of the same release that the application depends on:
 
 ```sh
 dart pub get

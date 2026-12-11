@@ -12,7 +12,7 @@ This record describes checks performed on the delivered package. It is not an in
 | Flutter release Web applications | JavaScript and WebAssembly builds passed; both actual applications ran successfully in Chrome, using both encodings and terminating all 4 created research workers per run |
 | Native AOT | `example/offline.dart` compiled to a macOS arm64 executable and ran the actual isolate/extraction/ranking/BPE pipeline; output was 269 Unicode characters and 53 cl100k tokens under a 256-token limit |
 | Browser JavaScript and WebAssembly, Google Chrome 158.0.8127.108 | Each app target passed 14 browser scenarios and 5 independent server checks with zero page errors; see [browser-validation.md](browser-validation.md) |
-| Registry publish validation | Not completed for this update: automatic approval review blocked `dart pub publish --dry-run` because it could contact pub.dev with project metadata or package contents |
+| Registry publish validation | `dart pub publish --dry-run` on a clean checkout of the release commit reported no validation warnings; the compressed archive is about 5 MB, most of it the two tokenizer vocabularies and the compiled browser worker |
 
 The native suite covers engine-wide fetch admission, eight-URL selection, partial failures, source fusion, unsafe destinations, DNS answer inspection, address pinning, streamed body caps, gzip expansion, redirects, cancellation, worker cleanup, HTML/plain-text extraction, exact and near deduplication, and strict context budgets. The integrated tokenizer is tested against fixed token-ID vectors for both encodings, including published multilingual vectors and long-piece reference vectors, plus special-token, vocabulary-validation, and API safety regressions and a check that long single-script runs encode without quadratic cost. Extraction tests cover hostile pages that try to leave code fences open, imitate source attribution, split list markers across nodes, declare invalid ports, or declare their charset only in `<meta>`.
 
@@ -56,7 +56,7 @@ The Flutter consumer has its own commands in [example/flutter_app/README.md](../
 
 Development dependencies resolve to `lints` 6.1.0 and `test` 1.34.0. The Flutter consumer additionally resolves `material_ui` 1.13.0, which replaces the deprecated `package:flutter/material.dart` import. `pubspec.lock` identifies the tested resolution; it is excluded from the publish payload for this reusable library. Consumers resolve their own dependency graph within the manifest constraints.
 
-This distribution is usable through a path dependency. It has not been published to pub.dev, and registry-side package validation and name availability are not established by the local checks.
+Consumers resolve the package from pub.dev with `web_research: ^1.0.0`; a path dependency on a source checkout also works for development. Registry-side analysis and scoring happen on pub.dev after upload and are not part of these local checks.
 
 ## Limits of this evidence
 

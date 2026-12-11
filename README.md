@@ -1,83 +1,153 @@
-# Flutter Web-Research
+# web_research
 
-`web_research` turns search results or known source URLs into attributed, bounded Markdown context. It is a pure Dart library for Flutter mobile and desktop applications, Dart services, and browser applications. The package version is **1.0.0** and its organizational identifier is **`com.devsolux.web-research`**.
+[![pub package](https://img.shields.io/pub/v/web_research.svg)](https://pub.dev/packages/web_research)
+[![pub points](https://img.shields.io/pub/points/web_research)](https://pub.dev/packages/web_research/score)
+[![publisher](https://img.shields.io/pub/publisher/web_research)](https://pub.dev/publishers/devsolux.com/packages)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/LICENSE)
 
-One `ResearchEngine` owns its asynchronous HTTP connections, concurrency limits, cancellation scopes, and CPU workers. HTML parsing, provider-response parsing, result fusion, extraction, ranking, deduplication, and tokenization run outside the application's main isolate. The library has no Flutter SDK dependency, native plugin, MethodChannel, FFI, or MCP integration.
+Turn web search results or known URLs into attributed, size-bounded Markdown
+context for language-model applications, in pure Dart.
 
-Browser deployment requires an explicitly compiled Web Worker asset and an explicit browser-network policy. Browsers cannot expose DNS lookups or socket address pinning to Dart, and arbitrary websites often do not permit cross-origin reads. Those restrictions are described below; native and browser applications use the same research API.
+`web_research` searches, fetches, extracts, ranks, deduplicates, and packs web
+pages into a context string with a hard character and optional exact token
+budget. It runs in Flutter apps on mobile, desktop, and Web, and in Dart
+command-line tools and servers. Parsing, ranking, and tokenization run in
+cancellable isolates on native platforms and in a compiled Web Worker in
+browsers, so they stay off the UI isolate.
 
-## Install
+The package has no Flutter SDK dependency, native plugin code, MethodChannel, or
+FFI.
 
-The package declares Dart **`^3.14.3`**, the Dart SDK bundled with Flutter **3.50.3**. It is tested with **Flutter 3.50.3 / Dart 3.14.3**, the current stable Flutter release on **2026-12-11**, including native Flutter tests and actual JavaScript/WebAssembly release applications. Consult [docs/validation.md](docs/validation.md) for completed checks and exact targets. [Official Flutter release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json)
+## Features
 
-Use this source distribution immediately through a path dependency:
+- **One pipeline:** search → fetch → extract → rank → deduplicate → pack, owned
+  by a single reusable `ResearchEngine`.
+- **Search providers:** Serper (Google results, API key), a credential-free
+  DuckDuckGo HTML adapter, and a configurable `HtmlSearchProvider`. Multiple
+  providers are fused with reciprocal rank fusion or weighted fusion.
+- **Guarded networking:** HTTP(S) only, URL credentials rejected, private and
+  special-use addresses blocked by default, redirects validated hop by hop, and
+  streamed response size limits. On native platforms DNS answers are checked and
+  the validated address is pinned when the socket is created.
+- **Main-content extraction:** boilerplate removal and Markdown output that keeps
+  code fences, lists, tables, and safe links, with publisher metadata.
+- **Inspectable ranking:** lexical relevance scores with a full `ScoreBreakdown`,
+  exact (SHA-256 plus equality) and near-duplicate (shingle Jaccard) detection.
+- **Context budgets:** character limits and exact BPE token counts for
+  `cl100k_base` and `o200k_base`, with an integrated tokenizer that needs no
+  runtime downloads.
+- **Cancellation and deadlines:** `CancellationToken`, operation handles,
+  per-request and per-operation deadlines, and bounded concurrency.
+- **Typed results:** immutable reports with ranked sources, page failures, and
+  per-provider diagnostics, serializable with `toJson()`.
 
-```yaml
-dependencies:
-  web_research:
-    path: ../web_research
+## Platform support
+
+| Platform | Implementation | Verified for 1.0.0 |
+| --- | --- | --- |
+| Android | `dart:io` transport, owned isolates | Not run on a device |
+| iOS | `dart:io` transport, owned isolates | Not run on a device |
+| macOS | `dart:io` transport, owned isolates | Native test suite and an AOT executable on macOS arm64 |
+| Linux | `dart:io` transport, owned isolates | Not run |
+| Windows | `dart:io` transport, owned isolates | Not run |
+| Web | Browser Fetch, compiled Web Worker (explicit setup) | Flutter JavaScript and WebAssembly release apps in Chrome 158 |
+
+All native platforms share one implementation. Minimum operating-system versions
+are those of your Flutter or Dart SDK; this package adds none of its own. Web use
+requires deploying a compiled worker and opting in to browser-managed networking;
+see [Web setup](#web-setup). Exact checks and their limits are recorded in
+[doc/validation.md](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/validation.md).
+
+## Requirements
+
+- Dart **3.14.3** or later (`sdk: ^3.14.3`).
+- Flutter **3.50.3** or later when used in a Flutter app.
+
+## Installation
+
+```sh
+dart pub add web_research
 ```
 
-After publishing this package under your own pub.dev account, consumers can depend on the release:
+or, in a Flutter app:
+
+```sh
+flutter pub add web_research
+```
+
+This adds a dependency like:
 
 ```yaml
 dependencies:
   web_research: ^1.0.0
 ```
 
-Run `dart pub get` in Dart projects or `flutter pub get` in Flutter projects. The `identifier` field is descriptive package metadata, also exported as `webResearchIdentifier`; it does not configure an Android application ID or an Apple bundle identifier.
+Android release builds need the `android.permission.INTERNET` permission, and
+sandboxed macOS apps need the `com.apple.security.network.client` entitlement.
+The [Flutter integration guide](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/flutter.md#native-platform-setup)
+shows both.
 
-Verify the package locally without network access or provider credentials:
+## Quick start
 
-```sh
-dart run example/offline.dart
-```
-
-This executable supplies deterministic HTML through an injected transport, uses the real native CPU workers, and checks that the resulting attributed context fits a 256-token BPE budget.
-
-A runnable Flutter consumer is included at `example/flutter_app`, with real background processing, both token encodings, cancellation, and widget tests. Its README includes native-test and browser-build commands.
-
-## Research known URLs
+Research a known set of URLs without a search provider:
 
 ```dart
 import 'package:web_research/web_research.dart';
 
-Future<ResearchReport> researchDartConcurrency() async {
+Future<void> main() async {
   final engine = ResearchEngine.builder().build();
   try {
-    return await engine.researchUrls(
+    final report = await engine.researchUrls(
       'Dart isolates asynchronous concurrency',
       [
         Uri.parse('https://dart.dev/language/isolates'),
         Uri.parse('https://dart.dev/libraries/async/async-await'),
       ],
     );
+
+    // Bounded, attributed Markdown to pass to your model.
+    print(report.context.text);
+
+    for (final failure in report.failures) {
+      print('Skipped ${failure.url}: ${failure.code}');
+    }
   } finally {
     await engine.close();
   }
 }
 ```
 
-The example owns an engine for one operation. An application service should create one engine, reuse it across requests, and close it when that service is disposed. Construction makes no network requests and starts no background worker.
+Use `report.context.text` as the research context for your model.
+`report.sources` keeps fuller content and scoring details for inspection; sending
+both would duplicate evidence and bypass the budget.
 
-Use `report.context.text` as the bounded research context supplied to your model. `report.sources` retains fuller content and scoring information for inspection. Sending both to the model would duplicate evidence and bypass the context budget.
+Construction makes no network requests and starts no worker. In an application,
+create one engine per service or screen, reuse it across requests, and close it
+when its owner is disposed.
 
-## Search providers
+The package also includes offline examples that need no network access or
+credentials:
 
-For Google results through Serper, inject a runtime-provided credential:
+```sh
+dart run example/offline.dart
+```
+
+## Search the web
+
+Pass a Serper API key provided at runtime:
 
 ```dart
+import 'package:web_research/web_research.dart';
+
 ResearchEngine createSearchEngine(String serperApiKey) {
   return ResearchEngine.builder()
       .searchConfig(
-        WebSearchConfig(
-          providers: [SerperProvider(apiKey: serperApiKey)],
-        ),
+        WebSearchConfig(providers: [SerperProvider(apiKey: serperApiKey)]),
       )
       .build();
 }
 
-Future<ResearchReport> searchWith(ResearchEngine engine) {
+Future<ResearchReport> search(ResearchEngine engine) {
   return engine.research(
     'Dart isolate cancellation',
     options: ResearchOptions(
@@ -87,61 +157,29 @@ Future<ResearchReport> searchWith(ResearchEngine engine) {
 }
 ```
 
-`SerperProvider` sends its key only in `X-API-KEY` and follows no redirects. Do not embed a shared service credential in a distributed mobile binary or browser bundle. Let the application manage a user's own credential or route requests through an application-controlled service.
+`SerperProvider` sends its key only in the `X-API-KEY` header and follows no
+redirects. Do not embed a shared service key in a distributed mobile app or
+browser bundle; use the user's own key or route requests through a service you
+control.
 
-| Provider | Behavior in this release |
+| Provider | Behavior |
 | --- | --- |
-| `SerperProvider` | Google results through Serper's JSON endpoint; requires a Serper account and key. |
-| `DuckDuckGoProvider` | Default credential-free HTML adapter. A page challenge or upstream markup change may yield no results. |
-| `HtmlSearchProvider` | Configurable HTTP endpoint, CSS result/link/title/snippet selectors, query parameters, and request headers. Parsing runs in a CPU worker. |
+| `SerperProvider` | Google results through Serper's JSON API. Requires a Serper account and key. |
+| `DuckDuckGoProvider` | Default credential-free HTML adapter. A challenge page or markup change upstream can yield no results. |
+| `HtmlSearchProvider` | Configurable endpoint, CSS selectors for results, links, titles, and snippets, query parameters, and headers. |
 
-Register multiple providers in `WebSearchConfig.providers`. Results are fused using reciprocal rank fusion by default, with configurable RRF weights and `rrfK`; `FusionStrategy.weighted` is also available. URL deduplication removes fragments while retaining query parameters. `ResearchOptions.providerIds` selects a subset of registered providers for one request.
-
-HTML adapters are maintained code paths, but their upstream page structure is outside this package's control. Prefer an API with a service agreement when availability is a product requirement.
-
-## Pipeline and bounded resources
-
-Within one research operation, the stages execute in order: **search → fetch → extract → rank → deduplicate → pack**. Providers run concurrently during search; pages run concurrently within fetching and extraction. All fetches complete before extraction begins, and all extraction completes before ranking and packing.
-
-| Control | Default | Maximum accepted by configuration |
-| --- | --- | --- |
-| Unique pages fetched per operation | 8 | 8 |
-| Concurrent HTTP requests per engine | 4 | 4, shared by page fetches and provider requests |
-| Concurrent CPU workers per engine | 2 | 2 |
-| Concurrent research operations | 2 | 2; up to 16 additional operations can wait |
-| Request deadline | 20 seconds | 20 seconds, including queueing and redirects |
-| Whole-operation deadline | 90 seconds | 5 minutes, including admission wait |
-| Decoded response body | 2 MiB | 2 MiB |
-| Native redirects | 5 | 5; browser transport rejects every redirect |
-| Parsed HTML elements | 20,000 | 20,000 |
-| DOM element depth | 64 | 64 |
-| Markdown per extracted page | 512 KiB | 512 KiB |
-| Packed context | 32,000 Unicode scalar values | Configurable up to 512,000 |
-| Packed context per source | 8,000 Unicode scalar values | Configurable up to 512,000 |
-
-The HTTP response limit is enforced while streaming decoded bytes. HTML input is also checked after charset decoding. DOM size and depth are checked iteratively before selectors and recursive Markdown conversion. The HTML parser builds its DOM before that structural check, so these bounds do not create a hard per-worker heap limit.
-
-Extraction selects structural main content, removes common boilerplate, preserves Markdown code fences, lists, tables, and safe links, and records available publisher metadata. It does not execute JavaScript, render CSS, bypass challenges, or extract PDF documents. Plain-text responses are preserved inside a collision-safe Markdown fence. Unsupported character encodings fail explicitly; malformed UTF-8 is retained with an extraction warning.
-
-## Inspectable scoring and deduplication
-
-Each retained `RankedSource` contains its final `score` and `ScoreBreakdown`:
-
-```text
-score = clamp01(
-  (0.75 × bodyCoverage + 0.20 × titleCoverage + 0.05 × sourcePriority)
-  × (1 − 0.65 × linkDensity)
-  × (1 − 0.60 × repetitionRatio)
-)
-```
-
-Coverage measures the proportion of distinct query words found in visible body text or the title. Destination URLs do not contribute body terms. `sourcePriority` defaults to `0.5`; explicit host preferences belong in `RankingOptions.sourcePriorities`. Repetition uses repeated five-word shingles. The score measures lexical relevance and repetition, not factual correctness or the trustworthiness of a publisher.
-
-Exact duplicates use SHA-256 over extracted Markdown followed by a full equality check. Alternate URLs remain in `RankedSource.exactCopies`. Near duplicates use five-word shingle Jaccard similarity with a default threshold of `0.90`. They remain in `report.sources` with `similarTo` populated, while packing selects at most one member of each similarity group.
+Register several providers in `WebSearchConfig.providers`. Results use reciprocal
+rank fusion by default, with configurable weights and `rrfK`;
+`FusionStrategy.weighted` is also available. `ResearchOptions.providerIds`
+selects a subset of providers for one request. HTML adapters depend on upstream
+page structure outside this package's control; prefer an API with a service
+agreement when availability matters.
 
 ## Character and token budgets
 
 ```dart
+import 'package:web_research/web_research.dart';
+
 final engine = ResearchEngine.builder()
     .config(
       ResearchConfig(
@@ -159,91 +197,227 @@ final engine = ResearchEngine.builder()
     .build();
 ```
 
-Each source starts with a `## Source N: title` heading and a `URL: <...>` line, and sources are separated by a `---` line. Page Markdown cannot reproduce these: page headings are demoted two levels (`<h1>` becomes `###`), `<hr>` becomes `***`, line-start Markdown syntax in page text is escaped, and an unterminated code fence is closed before the next source. Page content is still untrusted text; treat it as evidence, not instructions.
+Each source starts with a `## Source N: title` heading and a `URL: <...>` line,
+and sources are separated by `---`. Page Markdown cannot imitate this framing:
+page headings are demoted two levels, `<hr>` becomes `***`, line-start Markdown in
+page text is escaped, and unterminated code fences are closed. Page content is
+still untrusted text; treat it as evidence, not instructions.
 
-Packing counts attribution, URLs, separators, and content in every budget. Character counts use Unicode scalar values (`String.runes`), rather than UTF-16 code units or grapheme clusters. Whole Markdown blocks are included or omitted; code fences, tables, and lists are not cut in half. An oversized atomic block can therefore produce an empty context even when a page has useful content.
+Budgets count attribution, URLs, separators, and content. Character counts use
+Unicode scalar values (`String.runes`). Whole Markdown blocks are included or
+omitted, so code fences, tables, and lists are never cut in half. A single
+oversized block can therefore leave the context empty.
 
-When `tokenBudget` is absent, `context.tokens` is `null` and no encoder is initialized for the job. When enabled, the pure Dart tokenizer performs exact BPE counts for `cl100kBase` or `o200kBase`, including the assembled final context. This is not the full token count of your model request: system instructions, chat framing, tool definitions, and your other messages are outside this package's budget.
+When `tokenBudget` is set, `report.context.tokens` holds the exact BPE count of
+the final context; otherwise it is `null` and no encoder is loaded. The count
+covers only this context, not your system prompt or other messages. The
+vocabularies are a meaningful size cost: the optimized browser worker is about
+6.4 MB uncompressed. The synchronous encoders are also available through
+`package:web_research/tokenizer.dart`; see
+[doc/tokenizer.md](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/tokenizer.md).
 
-The tokenizer code and vocabulary files are part of this package and require no runtime downloads. BPE merging is O(n log n) per pre-tokenized piece, so long single-script runs cannot make packing quadratic. The vocabularies remain a meaningful size cost. The current optimized browser worker is approximately **6.4 MB uncompressed** with the supported encodings; exact output depends on compiler version and optimization. Initialization occurs in the CPU worker. Enabling token budgets is a runtime option; it does not download or initialize an external tokenizer package. See [docs/tokenizer.md](docs/tokenizer.md) for the integrated source, upstream provenance, local fixes, and optional synchronous API.
+## Cancellation and lifecycle
 
-## Cancellation and ownership
-
-Every engine research call accepts a `CancellationToken`:
+Every research call accepts a `CancellationToken`:
 
 ```dart
-final token = CancellationToken();
-final result = engine.research(
-  'Dart concurrency',
-  cancellationToken: token,
-);
+import 'package:web_research/web_research.dart';
 
-// Call from the application's cancel or disposal handler.
-token.cancel('The user started another query');
+Future<void> runCancellable(ResearchEngine engine) async {
+  final token = CancellationToken();
+  final result = engine.research('Dart concurrency', cancellationToken: token);
 
-try {
-  await result;
-} on ResearchCancelledException {
-  // Cancellation was expected by this owner.
+  // Call from the application's cancel or dispose handler.
+  token.cancel('The user started another query');
+
+  try {
+    await result;
+  } on ResearchCancelledException {
+    // Cancellation was expected by this owner.
+  }
 }
 ```
 
-`startResearch` and `startResearchUrls` return a `ResearchOperation<ResearchReport>` with `result` and `cancel()`. `researchStream` starts when listened to, emits one final report, and cancels the operation when the subscription is cancelled. It is not a progress-event stream. Merely ignoring or dropping a Dart `Future` cannot signal cancellation; cancel explicitly, cancel the subscription, or call `engine.close()`.
+`startResearch` and `startResearchUrls` return a `ResearchOperation` with
+`result` and `cancel()`. `researchStream` starts when listened to, emits one final
+report, and cancels the operation when the subscription is cancelled. Dropping a
+`Future` does not cancel work: cancel the token, cancel the subscription, or call
+`engine.close()`.
 
-Native execution uses owned `Isolate.spawn` workers so the engine retains a kill handle. Cancellation requests `Isolate.immediate` and waits for the exit notification before reusing capacity. Browser cancellation calls `Worker.terminate()`. `Isolate.run()` does not expose that kill handle, and Flutter's `compute` executes on the current event loop on Web, so neither can satisfy both requirements here. [Dart isolate APIs](https://dart.dev/language/isolates), [Flutter `compute` behavior](https://api.flutter.dev/flutter/foundation/compute.html)
+On native platforms the engine owns `Isolate.spawn` workers and kills them on
+cancellation; in browsers it calls `Worker.terminate()`. Network cancellation
+aborts the active request and response stream. `close()` is asynchronous and
+idempotent, and cancels any active research. Background workers keep parsing and
+tokenization off the UI isolate, but they do not guarantee a frame rate; profile
+your app.
 
-Network cancellation aborts the active request or Fetch operation, response subscription, and pending connection task where the platform exposes it. An already-started native DNS resolver operation cannot itself be cancelled; a cancelled request never uses its eventual answer to open a socket. `close()` is asynchronous, idempotent, and also cancels active research.
+## Web setup
 
-Background workers prevent parser and tokenizer work from occupying the UI isolate. They do not guarantee 120 FPS: worker startup, message transfer, garbage collection, device load, and your UI's rendering and model serialization still need profiling.
+Browser builds need two explicit steps.
 
-## Native and Web policy
+1. Copy the compiled worker into your Flutter app's `web/` directory. The
+   package ships it at `web/web_research_worker.js`, built from
+   `tool/web_worker.dart`. The example app's
+   [`tool/copy_worker.dart`](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/example/flutter_app/tool/copy_worker.dart)
+   locates the resolved package and copies its worker; run it again after every
+   package upgrade so the worker always matches the package version. To rebuild
+   the worker yourself, run this from a checkout of the matching release tag:
 
-Native networking uses one reusable `dart:io` `HttpClient`. DNS answers are checked inside its connection factory, and a validated `InternetAddress` is passed directly to `RawSocket.startConnect`. HTTPS then uses `RawSecureSocket.secure` with the original hostname for TLS verification before exposing the connection to `HttpClient`. Private, loopback, and special-use destinations are blocked unless `allowPrivateNetworks` is explicitly enabled. URL credentials are always rejected, and redirects are validated hop by hop.
+   ```sh
+   dart pub get
+   mkdir -p build
+   dart compile js -O2 --no-source-maps tool/web_worker.dart -o build/web_research_worker.js
+   ```
 
-On Web, browser Fetch owns DNS, sockets, TLS, and forbidden headers. The built-in transport requires **`allowBrowserManagedNetwork: true`** and still validates literal addresses and URLs. It rejects redirects, omits credentials, enforces streamed body limits, and uses `AbortController`. Browser CORS policy remains in force. An application-controlled service or transport is necessary when the product requires native-style DNS enforcement or access to websites that do not permit CORS.
+2. Configure the engine:
 
-For Web CPU isolation, compile the supplied worker from this package's directory:
+   ```dart
+   import 'package:web_research/web_research.dart';
 
-```sh
-dart pub get
-mkdir -p build
-dart compile js -O2 tool/web_worker.dart -o build/web_research_worker.js
+   final engine = ResearchEngine.builder()
+       .config(
+         ResearchConfig(
+           allowBrowserManagedNetwork: true,
+           webWorkerUri: Uri.parse('web_research_worker.js'),
+         ),
+       )
+       .build();
+   ```
+
+In browsers, Fetch controls DNS, sockets, and TLS, so DNS inspection and address
+pinning are not possible. The browser transport therefore stays disabled until
+`allowBrowserManagedNetwork` is set, still validates URLs and literal addresses,
+rejects redirects, omits credentials, and enforces streamed size limits. Browser
+CORS rules apply: most arbitrary websites do not allow cross-origin reads, so use
+CORS-enabled sources or a service you control. Your Content Security Policy must
+allow the worker (`worker-src`) and the network destinations (`connect-src`).
+The [Flutter integration guide](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/flutter.md#browser-worker-deployment)
+covers base hrefs, hosting, and a complete cancellable widget.
+
+## Limits
+
+| Control | Default | Maximum |
+| --- | --- | --- |
+| Unique pages fetched per operation | 8 | 8 |
+| Concurrent HTTP requests per engine | 4 | 4, shared by page fetches and providers |
+| Concurrent CPU workers per engine | 2 | 2 |
+| Concurrent research operations | 2 | 2; up to 16 more can wait |
+| Request deadline | 20 seconds | 20 seconds, including queueing and redirects |
+| Operation deadline | 90 seconds | 5 minutes, including admission wait |
+| Decoded response body | 2 MiB | 2 MiB |
+| Native redirects | 5 | 5; the browser transport rejects all redirects |
+| Parsed HTML elements | 20,000 | 20,000 |
+| DOM element depth | 64 | 64 |
+| Markdown per extracted page | 512 KiB | 512 KiB |
+| Packed context | 32,000 characters | 512,000 |
+| Packed context per source | 8,000 characters | 512,000 |
+
+Extraction does not execute JavaScript, render CSS, bypass bot challenges, or read
+PDF documents. Plain-text responses are kept inside a collision-safe code fence.
+Unsupported character encodings fail explicitly; malformed UTF-8 is kept with an
+extraction warning.
+
+## Scoring and deduplication
+
+Each `RankedSource` has a `score` and a `ScoreBreakdown`:
+
+```text
+score = clamp01(
+  (0.75 × bodyCoverage + 0.20 × titleCoverage + 0.05 × sourcePriority)
+  × (1 − 0.65 × linkDensity)
+  × (1 − 0.60 × repetitionRatio)
+)
 ```
 
-Copy `build/web_research_worker.js` to your Flutter application's `web/` directory and serve it from the same application origin. Configure the engine:
+Coverage is the share of distinct query words found in the visible body text or
+title. `sourcePriority` defaults to `0.5`; set host preferences with
+`RankingOptions.sourcePriorities`. The score measures lexical relevance and
+repetition, not factual accuracy or publisher trustworthiness.
 
-```dart
-final engine = ResearchEngine.builder()
-    .config(
-      ResearchConfig(
-        allowBrowserManagedNetwork: true,
-        webWorkerUri: Uri.parse('web_research_worker.js'),
-      ),
-    )
-    .build();
-```
-
-The relative worker URL resolves against the document base URI, including a Flutter application's configured base href. The worker must be returned as JavaScript rather than an HTML route fallback. The application CSP must permit the worker origin through `worker-src` and the intended network destinations through `connect-src`. Deploy the worker from the same package version as the calling application. The detailed setup and a cancellable Flutter widget are in [docs/flutter.md](docs/flutter.md).
+Exact duplicates are grouped by SHA-256 of the extracted Markdown, confirmed by
+full equality, and listed in `RankedSource.exactCopies`. Near duplicates (five-word
+shingle Jaccard similarity of 0.90 or more by default) stay in `report.sources`
+with `similarTo` set, and packing selects at most one source from each group.
 
 ## Results, errors, and extension points
 
-`ResearchReport` contains `query`, `context`, ranked `sources`, page `failures`, and per-provider `searchOutcomes`. Collections are immutable snapshots. `toJson()` is available for application serialization. Provider failures and fetch/extraction failures preserve successful evidence from other sources. If every provider fails, the engine returns an empty report with those diagnostics rather than throwing an aggregate provider exception. An empty context requires checking diagnostics and budget omissions before treating it as an absence of information.
+`ResearchReport` contains `query`, `context`, ranked `sources`, page `failures`,
+and per-provider `searchOutcomes`. Failures of one provider or page keep the
+evidence from others. If every provider fails, the engine returns an empty report
+with diagnostics instead of throwing. Check diagnostics and budget omissions
+before treating an empty context as "no information".
 
-Invalid inputs, missing providers, closed engines, operation timeouts, cancellation, and CPU protocol failures use typed exceptions or argument errors. `close()` fails with `close_timeout` when an injected transport or CPU executor does not close within `requestTimeout`. Built-in providers skip a malformed or oversized result and keep the rest; a custom provider whose hits exceed the documented bounds is reported as failed. External JSON and worker replies are checked before typed models are constructed. The analyzer enables strict casts, inference, and raw-type checks; custom adapters remain responsible for obeying their contracts.
+Invalid input, missing providers, closed engines, timeouts, cancellation, and
+worker protocol failures raise `ResearchException` (with a `code`),
+`ResearchCancelledException`, or `ArgumentError`.
 
-Implement `SearchProvider` to add a provider, and use the injected `ResearchTransport`, `CpuExecutor`, and cancellation token. `ResearchEngineBuilder.transport` and `.cpuExecutor` allow controlled integrations and deterministic tests. Ownership transfers to the engine, including `close()`. A custom transport is responsible for streaming limits, actual DNS/socket behavior, redirect handling, and cancellation; the engine can recheck URLs and result sizes but cannot inspect a hidden connection implementation.
+To extend the engine:
 
-| Dependency | Responsibility and runtime tradeoff |
+- Implement `SearchProvider` to add a search source.
+- Pass a custom `ResearchTransport` to `ResearchEngineBuilder.transport` or a
+  `CpuExecutor` to `.cpuExecutor` for controlled integrations and deterministic
+  tests. The engine takes ownership and closes them. A custom transport is
+  responsible for its own limits, DNS and socket behavior, redirects, and
+  cancellation.
+
+`webResearchVersion` and `webResearchIdentifier` (`com.devsolux.web-research`)
+are exported as descriptive constants; the identifier does not configure an
+Android application ID or Apple bundle identifier.
+
+## Examples
+
+The [`example/`](https://github.com/devsoluxhq/flutter-web-research/tree/v1.0.0/example)
+directory contains runnable Dart programs:
+
+| Example | What it shows |
 | --- | --- |
-| [`html`](https://pub.dev/packages/html) | Pure Dart HTML5 DOM parser; bounded input and worker execution contain expensive parsing. |
-| [`crypto`](https://pub.dev/packages/crypto) | SHA-256 candidate fingerprints, with content equality checked before deduplication. |
-| Integrated tokenizer source, based on [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 (BSD-2-Clause) | Local pure Dart BPE counts and both vocabularies; no tokenizer package dependency. |
-| [`web`](https://pub.dev/packages/web) | Typed browser Fetch, streaming, abort, and Worker APIs; excluded from native implementations by conditional imports. |
+| `offline.dart` | Full pipeline on deterministic local HTML with a 256-token budget; no network. |
+| `research_urls.dart` | Research known documentation URLs without a search key. |
+| `serper.dart` | Search through Serper using `SERPER_API_KEY` and exact token budgets. |
+| `cancellation.dart` | Cancel a running operation through its handle. |
 
-Native HTTP uses the asynchronous Dart SDK directly because the connection factory must validate and pin DNS addresses before socket creation. Browser Fetch is used directly because the client must expose streamed bytes and immediate abort. No additional HTTP wrapper is required.
+[`example/flutter_app`](https://github.com/devsoluxhq/flutter-web-research/tree/v1.0.0/example/flutter_app)
+is a Flutter consumer with widget tests, both token encodings, lifecycle
+cancellation, and JavaScript and WebAssembly builds.
 
-See [docs/architecture.md](docs/architecture.md) for scoring, limits, and boundary details; [docs/flutter.md](docs/flutter.md) for lifecycle and platform setup; and [example/](example/) for runnable native usage. Run `dart analyze` and `dart test` before distribution. This release is an implemented, tested library, not a claim of independent security auditing or runtime validation on every target device.
+## Documentation
+
+- [API reference](https://pub.dev/documentation/web_research/latest/)
+- [Architecture and implementation boundaries](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/architecture.md)
+- [Flutter integration guide](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/flutter.md)
+- [Integrated tokenizer](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/tokenizer.md)
+- [Validation record](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/validation.md)
+  and [browser validation](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/doc/browser-validation.md)
+
+## Dependencies
+
+| Package | Purpose |
+| --- | --- |
+| [`html`](https://pub.dev/packages/html) | Pure Dart HTML5 parser. |
+| [`crypto`](https://pub.dev/packages/crypto) | SHA-256 fingerprints for exact deduplication. |
+| [`web`](https://pub.dev/packages/web) | Typed browser Fetch, streaming, abort, and Worker APIs (Web only). |
+
+Native HTTP uses `dart:io` directly so that DNS answers can be validated and
+pinned before socket creation.
+
+## Contributing
+
+Issues and pull requests are welcome on
+[GitHub](https://github.com/devsoluxhq/flutter-web-research/issues). See
+[CONTRIBUTING.md](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/CONTRIBUTING.md)
+for the local checks to run before submitting a change.
+
+## Security
+
+Please report vulnerabilities privately as described in
+[SECURITY.md](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/SECURITY.md),
+not in public issues. This release has not had an independent security audit.
 
 ## License
 
-Released under the [MIT License](LICENSE), copyright 2026 DevSolux. The integrated tokenizer in `lib/src/tokenizer/` is derived from [`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1) 1.2.1 by Marcelo Glasberg; its BSD-2-Clause notice is kept in [lib/src/tokenizer/LICENSE](lib/src/tokenizer/LICENSE). Dependency licenses remain their respective authors' licenses.
+Released under the [MIT License](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/LICENSE),
+copyright 2026 DevSolux. The integrated tokenizer in `lib/src/tokenizer/` is
+derived from
+[`tiktoken_tokenizer_gpt4o_o1`](https://pub.dev/packages/tiktoken_tokenizer_gpt4o_o1)
+1.2.1 by Marcelo Glasberg and keeps its BSD-2-Clause notice in
+[lib/src/tokenizer/LICENSE](https://github.com/devsoluxhq/flutter-web-research/blob/v1.0.0/lib/src/tokenizer/LICENSE).

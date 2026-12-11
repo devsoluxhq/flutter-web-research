@@ -50,7 +50,7 @@ Node and Playwright are validation tools, not research-library dependencies.
 
 This example validates Flutter integration; it intentionally supplies fetched
 HTML in memory. For actual internet research, remove the fixture transport and
-configure search providers. See `docs/flutter.md` in the package for application
+configure search providers. See `doc/flutter.md` in the package for application
 service ownership, browser CORS/DNS restrictions, and native network policy.
 
 The example currently includes only its Web platform runner. Add the platform
