@@ -22,9 +22,8 @@ final class NativeResearchTransport implements ResearchTransport {
   NativeResearchTransport(
     this.config, {
     Future<List<InternetAddress>> Function(String)? lookup,
-    SecurityContext? securityContext,
-  }) : _lookup = lookup ?? InternetAddress.lookup,
-       _securityContext = securityContext {
+    this._securityContext,
+  }) : _lookup = lookup ?? InternetAddress.lookup {
     _client = HttpClient()
       ..autoUncompress = true
       ..connectionTimeout = const Duration(seconds: 10)
