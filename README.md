@@ -8,7 +8,7 @@ Browser deployment requires an explicitly compiled Web Worker asset and an expli
 
 ## Install
 
-The package declares Dart **`>=3.11.0 <4.0.0`**. It is tested with **Flutter 3.47.4 / Dart 3.13.3**, the current stable Flutter release on **2026-09-17**, including native Flutter tests and actual JavaScript/WebAssembly release applications. Consult [docs/validation.md](docs/validation.md) for completed checks and exact targets. [Official Flutter release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json)
+The package declares Dart **`^3.14.3`**, the Dart SDK bundled with Flutter **3.50.3**. It is tested with **Flutter 3.50.3 / Dart 3.14.3**, the current stable Flutter release on **2026-12-11**, including native Flutter tests and actual JavaScript/WebAssembly release applications. Consult [docs/validation.md](docs/validation.md) for completed checks and exact targets. [Official Flutter release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json)
 
 Use this source distribution immediately through a path dependency:
 

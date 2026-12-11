@@ -5,9 +5,10 @@ compiled production Dart worker. It verifies the complete research pipeline
 against two local HTTP origins, so the browser enforces its normal CORS rules.
 The runner also inspects HTTP server counters independently of the Dart results.
 
-The verified environment is **Dart 3.13.4 on Linux**, with **Chromium
-151.0.7922.34**. Both the **JavaScript and Wasm application targets passed all
-14 browser scenarios and all 5 independent server checks**, with no unexpected
+The verified environment is **Dart 3.14.3 (Flutter 3.50.3) on macOS arm64**,
+with **Google Chrome 158.0.8127.108** driven by Playwright 1.64.1. Both the
+**JavaScript and Wasm application targets passed all 14 browser scenarios and
+all 5 independent server checks**, with no unexpected
 browser page errors. Their machine-readable results are generated at
 `build/browser-results.json` and `build/browser-wasm-results.json`, including the
 SHA-256 fingerprint of the exact production worker used for each run. The verified
@@ -15,11 +16,10 @@ result snapshots are included as
 [`browser-javascript-results.json`](browser-javascript-results.json) and
 [`browser-wasm-results.json`](browser-wasm-results.json).
 
-The production worker rebuilt from the final integrated tokenizer source is
-**6,430,346 bytes**, with SHA-256
-`821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7`.
+The production worker rebuilt with Dart 3.14.3 is **6,433,026 bytes**, with
+SHA-256 `2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49`.
 Both result snapshots record this exact fingerprint and all 18 tokenizer
-integration assertions passing. These measurements describe the Dart 3.13.4
+integration assertions passing. These measurements describe the Dart 3.14.3
 optimized JavaScript artifact; another compiler version may produce different
 bytes while preserving behavior.
 

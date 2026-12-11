@@ -1,16 +1,15 @@
 {
   "usedWasm": false,
   "usedJavaScript": true,
-  "workerSha256": "821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7",
+  "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
   "target": "web-js",
-  "browser": "151.0.7922.34",
+  "browser": "158.0.8127.108",
   "messages": [
     "Injecting <script> tag. Using callback.",
-    "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
     "WEB_RESEARCH_COMPAT_ENCODING cl100kBase tokens=95",
     "WEB_RESEARCH_COMPAT_ENCODING o200kBase tokens=83",
-    "WEB_RESEARCH_COMPAT_SUCCESS",
-    "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    "WEB_RESEARCH_COMPAT_SUCCESS"
   ],
   "errors": [],
   "workers": {
@@ -23,7 +22,7 @@
     "cl100kBase": 95,
     "o200kBase": 83
   },
-  "flutterVersion": "3.47.4",
-  "dartVersion": "3.13.3",
-  "frameworkRevision": "9584c6713b324636289d067944a46fd6b49df14b"
+  "flutterVersion": "3.50.3",
+  "dartVersion": "3.14.3",
+  "frameworkRevision": "493b58a7f990b9f69491a0116208c713946ece77"
 }

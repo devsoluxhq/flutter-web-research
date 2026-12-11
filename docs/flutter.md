@@ -1,16 +1,19 @@
 # Flutter mobile, desktop, and Web integration
 
-`web_research` is a Dart package. Add it to a Flutter application whose bundled Dart SDK satisfies `>=3.11.0 <4.0.0`; no plugin registration, native build script, FFI library, or MethodChannel is needed. The package's `com.devsolux.web-research` identifier is metadata and does not replace the application's platform bundle IDs.
+`web_research` is a Dart package. Add it to a Flutter application whose bundled Dart SDK satisfies `^3.14.3` (Flutter 3.50.3 or later); no plugin registration, native build script, FFI library, or MethodChannel is needed. The package's `com.devsolux.web-research` identifier is metadata and does not replace the application's platform bundle IDs.
 
 ```yaml
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
   web_research:
     path: ../web_research
 ```
 
-The package is tested with **Flutter 3.47.4 / Dart 3.13.3**, the stable release verified on **2026-09-17** against [official release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json). Detailed native test and JavaScript/WebAssembly release results are recorded in [validation.md](validation.md).
+`material_ui` is only needed for the Material widgets in the example below. Flutter 3.50 deprecates `package:flutter/material.dart` in favor of the standalone `package:material_ui/material_ui.dart`; the package itself has no Flutter or design-library dependency.
+
+The package is tested with **Flutter 3.50.3 / Dart 3.14.3**, the stable release verified on **2026-12-11** against [official release metadata](https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json). Detailed native test and JavaScript/WebAssembly release results are recorded in [validation.md](validation.md).
 
 Run `flutter pub get`. Use `web_research: 0.1.0` instead of the path entry after publishing the release.
 
@@ -41,7 +44,7 @@ The example below owns the engine in a screen. Native builds use a public Dart d
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:web_research/web_research.dart';
 
 void main() => runApp(const MaterialApp(home: ResearchScreen()));

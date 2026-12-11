@@ -1,29 +1,33 @@
 {
-  "dart": "3.11.0",
+  "dart": "3.14.3",
+  "host": "macOS 27.2.1 darwin-arm64",
   "package": "web_research",
   "version": "0.1.0",
   "analyze": "No issues found",
+  "analyze_command": "dart analyze --fatal-infos",
   "tests": {
-    "passed": 198,
+    "total": 152,
+    "passed": 150,
     "skipped": 1,
-    "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1"
+    "failed": 1,
+    "skipped_reason": "Opt-in external live network test requires WEB_RESEARCH_LIVE_TESTS=1",
+    "failed_test": "native transport HTTPS uses pinned DNS while validating the original TLS hostname",
+    "failed_reason": "macOS platform certificate evaluation rejects the self-signed test fixture (no serverAuth extended key usage, 10-year validity); the same failure occurs before and after the SDK upgrade and is independent of the library code"
   },
   "offline_example": {
     "exit_code": 0,
     "sources": 1,
     "failures": 0,
     "chars": 267,
-    "tokens": 53
+    "tokens": 53,
+    "aot_exit_code": 0
   },
-  "snapshot_matches_current_lib": true,
-  "changed_lib_files": [],
   "external_tokenizer_dependency": false,
   "format": {
     "exit_code": 0,
-    "files": 57,
+    "files": 59,
     "changed": 0,
     "command": "dart run tool/format.dart --check",
     "preserved_upstream_rank_files": true
-  },
-  "final_tokenizer_overlap_fix_validated": true
+  }
 }

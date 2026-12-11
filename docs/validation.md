@@ -6,24 +6,25 @@ This record describes checks performed on the delivered package. It is not an in
 
 | Check | Result |
 | --- | --- |
-| Declared Dart SDK | `>=3.11.0 <4.0.0` |
-| Minimum SDK, official Dart 3.11.0 | Locked dependency resolution, strict analysis, and formatting passed; 198 native tests passed; one optional public-network test skipped |
-| Primary SDK, official Dart 3.13.4, Linux x64 | Strict analysis and formatting passed; 198 native tests passed; one optional public-network test skipped |
-| Current Flutter stable, official Flutter 3.47.4 / Dart 3.13.3 | Consumer dependency resolution and analysis passed; all 4 native Flutter tests passed, using real isolates and widget rendering |
-| Flutter release Web applications | JavaScript and WebAssembly builds passed; both actual applications ran successfully in Chromium, using both encodings and terminating all 4 created research workers per run |
-| Native AOT | `example/offline.dart` compiled to a Linux executable and ran the actual isolate/extraction/ranking/BPE pipeline; output was 267 Unicode characters and 53 cl100k tokens under a 256-token limit |
-| Browser JavaScript and WebAssembly, Chromium 151.0.7922.34 | Each app target passed 14 browser scenarios and 5 independent server checks with zero page errors; see [browser-validation.md](browser-validation.md) |
+| Declared Dart SDK | `^3.14.3` (language version 3.14) |
+| Minimum and primary SDK, Dart 3.14.3 bundled with Flutter 3.50.3, macOS arm64 | Dependency resolution, `dart analyze --fatal-infos`, and formatting passed; 150 of 152 native tests passed, one optional public-network test skipped, and one HTTPS fixture test failed on macOS only (see below) |
+| Current Flutter stable, official Flutter 3.50.3 / Dart 3.14.3 | Consumer dependency resolution and `flutter analyze --fatal-infos --fatal-warnings` passed; all 4 native Flutter tests passed, using real isolates and widget rendering |
+| Flutter release Web applications | JavaScript and WebAssembly builds passed; both actual applications ran successfully in Chrome, using both encodings and terminating all 4 created research workers per run |
+| Native AOT | `example/offline.dart` compiled to a macOS arm64 executable and ran the actual isolate/extraction/ranking/BPE pipeline; output was 267 Unicode characters and 53 cl100k tokens under a 256-token limit |
+| Browser JavaScript and WebAssembly, Google Chrome 158.0.8127.108 | Each app target passed 14 browser scenarios and 5 independent server checks with zero page errors; see [browser-validation.md](browser-validation.md) |
 | Registry publish validation | Not completed for this update: automatic approval review blocked `dart pub publish --dry-run` because it could contact pub.dev with project metadata or package contents |
 
 The native suite covers engine-wide fetch admission, eight-URL selection, partial failures, source fusion, provider retirement, unsafe destinations, DNS answer inspection, address pinning, streamed body caps, gzip expansion, redirects, cancellation, worker cleanup, HTML/plain-text extraction, exact and near deduplication, and strict context budgets. The locally integrated tokenizer is tested against 46 fixed upstream 1.2.1 token-ID vectors, API safety regressions, and SHA-256 provenance checks for all 31 embedded vocabulary files. Both encodings are exercised.
 
-The Flutter SDK was checked against the official stable release metadata on **2026-09-17**, and the downloaded archive's SHA-256 matched that metadata. The Flutter consumer uses the package through a path dependency. Both release applications packed the same fixture to **95 cl100k tokens** and **83 o200k tokens**, produced no page errors, and made no external requests. The Wasm check observed `main.dart.wasm` and no request for `main.dart.js`, confirming that the application did not fall back to JavaScript. The research CPU worker itself is Dart compiled to JavaScript in both application targets.
+The Flutter SDK revision `493b58a7f990b9f69491a0116208c713946ece77` was checked against the official stable release metadata on **2026-12-11**. The SDK is a Homebrew-managed Git checkout, so no release archive hash was checked. The Flutter consumer uses the package through a path dependency. Both release applications packed the same fixture to **95 cl100k tokens** and **83 o200k tokens**, produced no page errors, and made no external requests. The browser's automatic `/favicon.ico` request returns 404 because the example ships no favicon; it is logged as a console message, not a page error. The Wasm check observed `main.dart.wasm` and no request for `main.dart.js`, confirming that the application did not fall back to JavaScript. The research CPU worker itself is Dart compiled to JavaScript in both application targets.
 
 Exact Flutter SDK, dependency, build, and runtime results are in [flutter-validation.json](flutter-validation.json), with separate [JavaScript](flutter-browser-js.json) and [Wasm](flutter-browser-wasm.json) browser records. Minimum-Dart results are in [minimum-dart-validation.json](minimum-dart-validation.json). The Flutter consumer's fixture transport tests Flutter integration; the separate library and browser transport suites test network policy and streaming.
 
 HTTPS tests run a real local TLS server. They confirm success with an explicitly trusted test certificate, original-hostname validation against the pinned connection, hostname mismatch rejection, untrusted-certificate rejection, encrypted request bodies, and TCP closure during a stalled TLS handshake. The test certificate and key are public test fixtures, not application credentials. The default library uses the platform's normal trusted roots.
 
-The optional public `https://example.com/` test was attempted separately but the environment's OS resolver returned `EAI_AGAIN`. It remains opt-in through `WEB_RESEARCH_LIVE_TESTS=1`. Live Serper or DuckDuckGo availability was not validated with production credentials or relied on by deterministic tests.
+On macOS, the test `HTTPS uses pinned DNS while validating the original TLS hostname` fails during the TLS handshake with `CERTIFICATE_VERIFY_FAILED: application verification failure`. `dart:io` delegates certificate evaluation to the platform trust service on macOS, which rejects the embedded self-signed fixture because it has no `serverAuth` extended key usage and a ten-year validity period. A probe certificate with `serverAuth` and a 365-day validity passed the same handshake; the same failure occurred before and after the SDK upgrade. The previously recorded passing runs were on Linux. The fixture has not been changed as part of the SDK upgrade.
+
+The optional public `https://example.com/` test remains opt-in through `WEB_RESEARCH_LIVE_TESTS=1` and was skipped. Live Serper or DuckDuckGo availability was not validated with production credentials or relied on by deterministic tests.
 
 ## Reproduce native validation
 
@@ -49,17 +50,17 @@ The Flutter consumer has its own commands in [example/flutter_app/README.md](../
 | Runtime dependency | Resolved version | Declared minimum Dart |
 | --- | --- | --- |
 | `characters` | 1.4.1 | 3.4 |
-| `crypto` | 3.0.7 | 3.4 |
-| `html` | 0.15.7 | 3.6 |
-| `web` | 1.1.1 | 3.4 |
+| `crypto` | 3.0.8 | 3.4 |
+| `html` | 0.15.8 | 3.6 |
+| `web` | 1.1.2 | 3.13 |
 
-The development test dependency requires Dart 3.11, matching the package's declared minimum. `pubspec.lock` is included in the source archive to identify the tested resolution; it is excluded from the publish payload for this reusable library. Consumers resolve their own dependency graph within the manifest constraints.
+Development dependencies resolve to `lints` 6.1.0 and `test` 1.34.0. The Flutter consumer additionally resolves `material_ui` 1.13.0, which replaces the deprecated `package:flutter/material.dart` import. `pubspec.lock` identifies the tested resolution; it is excluded from the publish payload for this reusable library. Consumers resolve their own dependency graph within the manifest constraints.
 
 This distribution is usable through a path dependency. It has not been published to pub.dev, and registry-side package validation and name availability are not established by the local checks.
 
 ## Limits of this evidence
 
-Native tests ran on Linux x64. iOS, Android, macOS, and Windows application builds and device lifecycle tests remain the integrating application's responsibility. The browser checks use a real browser and two local origins; arbitrary public-site CORS policies, scraper changes, anti-bot challenges, and provider accounts remain external conditions.
+Native tests for this record ran on macOS arm64; earlier records used Linux x64. iOS, Android, macOS, and Windows application builds and device lifecycle tests remain the integrating application's responsibility. The browser checks use a real browser and two local origins; arbitrary public-site CORS policies, scraper changes, anti-bot challenges, and provider accounts remain external conditions.
 
 Worker execution reduces UI-thread CPU work, but the measured tests do not establish a 120 FPS guarantee. Tokenizer initialization and worker startup have noticeable cold-start costs. Browser networking cannot implement DNS inspection or socket pinning; those platform limits are documented in the README and architecture guide.
 

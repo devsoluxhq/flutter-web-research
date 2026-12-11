@@ -1,39 +1,44 @@
 {
-  "date": "2026-09-17",
+  "date": "2026-12-11",
   "package": "web_research",
   "packageVersion": "0.1.0",
-  "flutterVersion": "3.47.4",
-  "dartVersion": "3.13.3",
-  "releaseMetadataUrl": "https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json",
+  "flutterVersion": "3.50.3",
+  "dartVersion": "3.14.3",
+  "devToolsVersion": "2.61.0",
+  "host": "macOS 27.2.1 darwin-arm64",
+  "releaseMetadataUrl": "https://storage.googleapis.com/flutter_infra_release/releases/releases_macos.json",
   "release": {
-    "hash": "9584c6713b324636289d067944a46fd6b49df14b",
+    "hash": "493b58a7f990b9f69491a0116208c713946ece77",
     "channel": "stable",
-    "version": "3.47.4",
-    "dart_sdk_version": "3.13.3",
-    "dart_sdk_arch": "x64",
-    "release_date": "2026-09-11T20:58:20.370514Z",
-    "archive": "stable/linux/flutter_linux_3.47.4-stable.tar.xz",
-    "sha256": "5b45f0ceda99b9bebdc873e7e69f6450aeb4c30f454b505e2e62fc9255a907d3"
+    "version": "3.50.3",
+    "dart_sdk_version": "3.14.3",
+    "dart_sdk_arch": "arm64",
+    "release_date": "2026-12-10T23:26:36.704110Z",
+    "archive": "stable/macos/flutter_macos_arm64_3.50.3-stable.zip",
+    "sha256": "2a6c9fef5472d4edf8ca56ac32ba9b09220146c10e07ca219cd4b7d65cb981ae"
   },
-  "sdkArchiveSha256Verified": true,
+  "sdkRevisionMatchesReleaseMetadata": true,
+  "sdkArchiveSha256Verified": false,
   "dependencyResolution": {
     "passed": true,
-    "sdkLockfileArchiveHashesVerified": true,
-    "offlineCache": true,
     "selectedVersions": {
       "web_research": "0.1.0",
       "characters": "1.4.1",
-      "crypto": "3.0.7",
-      "html": "0.15.7",
-      "web": "1.1.1",
+      "crypto": "3.0.8",
+      "html": "0.15.8",
+      "web": "1.1.2",
+      "material_ui": "1.13.0",
+      "cupertino_ui": "1.1.8",
+      "intl": "0.20.3",
       "flutter_test": "0.0.0",
-      "test_api": "0.7.12"
+      "test_api": "0.7.14"
     },
     "externalTokenizerDependency": false
   },
   "flutterAnalyze": {
     "passed": true,
-    "issues": 0
+    "issues": 0,
+    "command": "flutter analyze --fatal-infos --fatal-warnings"
   },
   "flutterNativeTests": {
     "passed": true,
@@ -50,50 +55,23 @@
   "releaseBuilds": {
     "javascript": {
       "passed": true,
-      "command": "flutter build web --no-pub --release --no-web-resources-cdn --no-wasm-dry-run --output build/web-js"
+      "command": "flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --output build/web-js"
     },
     "wasm": {
       "passed": true,
-      "command": "flutter build web --wasm --no-pub --release --no-web-resources-cdn --output build/web-wasm"
+      "command": "flutter build web --wasm --release --no-web-resources-cdn --output build/web-wasm"
     }
   },
   "browserRuns": {
     "javascript": {
       "usedWasm": false,
       "usedJavaScript": true,
-      "workerSha256": "821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7",
+      "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
       "target": "web-js",
-      "browser": "151.0.7922.34",
+      "browser": "158.0.8127.108",
       "messages": [
         "Injecting <script> tag. Using callback.",
-        "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
-        "WEB_RESEARCH_COMPAT_ENCODING cl100kBase tokens=95",
-        "WEB_RESEARCH_COMPAT_ENCODING o200kBase tokens=83",
-        "WEB_RESEARCH_COMPAT_SUCCESS",
-        "[.WebGL-0x53c00186800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
-      ],
-      "errors": [],
-      "workers": {
-        "created": 4,
-        "terminated": 4
-      },
-      "remoteRequests": [],
-      "passed": true,
-      "encodingTokens": {
-        "cl100kBase": 95,
-        "o200kBase": 83
-      },
-      "flutterVersion": "3.47.4",
-      "dartVersion": "3.13.3",
-      "frameworkRevision": "9584c6713b324636289d067944a46fd6b49df14b"
-    },
-    "wasm": {
-      "usedWasm": true,
-      "usedJavaScript": false,
-      "workerSha256": "821261f8232c1e8c16177b4befaa0825f05a16b97a148bd951e2f7851d0ca3f7",
-      "target": "web-wasm",
-      "browser": "151.0.7922.34",
-      "messages": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "WEB_RESEARCH_COMPAT_ENCODING cl100kBase tokens=95",
         "WEB_RESEARCH_COMPAT_ENCODING o200kBase tokens=83",
         "WEB_RESEARCH_COMPAT_SUCCESS"
@@ -109,15 +87,43 @@
         "cl100kBase": 95,
         "o200kBase": 83
       },
-      "flutterVersion": "3.47.4",
-      "dartVersion": "3.13.3",
-      "frameworkRevision": "9584c6713b324636289d067944a46fd6b49df14b"
+      "flutterVersion": "3.50.3",
+      "dartVersion": "3.14.3",
+      "frameworkRevision": "493b58a7f990b9f69491a0116208c713946ece77"
+    },
+    "wasm": {
+      "usedWasm": true,
+      "usedJavaScript": false,
+      "workerSha256": "2ed773c37c509d2c754632fb7b9776c47a9f4812bbf7d626bff92ba690631b49",
+      "target": "web-wasm",
+      "browser": "158.0.8127.108",
+      "messages": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "WEB_RESEARCH_COMPAT_ENCODING cl100kBase tokens=95",
+        "WEB_RESEARCH_COMPAT_ENCODING o200kBase tokens=83",
+        "WEB_RESEARCH_COMPAT_SUCCESS"
+      ],
+      "errors": [],
+      "workers": {
+        "created": 4,
+        "terminated": 4
+      },
+      "remoteRequests": [],
+      "passed": true,
+      "encodingTokens": {
+        "cl100kBase": 95,
+        "o200kBase": 83
+      },
+      "flutterVersion": "3.50.3",
+      "dartVersion": "3.14.3",
+      "frameworkRevision": "493b58a7f990b9f69491a0116208c713946ece77"
     }
   },
   "limits": [
-    "Flutter tests ran on the Linux Flutter test runtime; no Android, iOS, macOS, or Windows device build was performed.",
-    "Browser executions used Chromium 151.0.7922.34; other browser engines were not tested here.",
+    "Flutter tests ran on the macOS Flutter test runtime; no Android, iOS, macOS, Windows, or Linux application build was performed because the example contains only a Web runner.",
+    "Browser executions used Google Chrome 158.0.8127.108 through Playwright 1.64.1; other browser engines were not tested here.",
+    "The Flutter SDK is a Homebrew-managed Git checkout whose revision matches the official release metadata; no release archive was downloaded or hash-checked.",
     "The Flutter consumer uses a deterministic custom transport with local HTML fixtures; native network policy has separate package-level tests."
   ],
-  "frameworkRevision": "9584c6713b324636289d067944a46fd6b49df14b"
+  "frameworkRevision": "493b58a7f990b9f69491a0116208c713946ece77"
 }
