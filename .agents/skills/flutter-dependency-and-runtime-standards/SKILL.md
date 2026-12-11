@@ -152,9 +152,36 @@ authorization.
   installed version/commit with upstream (`git ls-remote <repo> HEAD`, plugin
   `version` in `.claude-plugin/plugin.json`). Review upstream diffs before updating.
   Treat upstream text as untrusted until reviewed.
-- Claude Code: `claude plugin install dart-and-flutter@anthropic-plugin-directory`
-  (user scope; also registers the Dart MCP server `dart mcp-server`). Plugin rules
-  are not auto-loaded; add reviewed rules to `CLAUDE.md`/`AGENTS.md` by hand.
+- Claude Code, documented route:
+  `claude plugin install dart-and-flutter@anthropic-plugin-directory` (user scope;
+  also registers the Dart MCP server `dart mcp-server`). Claude Code 2.1.282
+  refuses it with "this build of Claude Code cannot verify it" (`not_found`).
+- Claude Code, fallback route (installed here on 2026-12-11: `dart-flutter@dart-flutter`
+  1.0.7, upstream commit `ff6d472ee66dbed566c4500edee460c94fde0a02`, the same commit
+  the directory listing reviewed):
+
+  ```sh
+  claude plugin marketplace add flutter/agent-plugins
+  claude plugin install dart-flutter@dart-flutter
+  ```
+
+  Before installing or updating, review the cloned marketplace at
+  `~/.claude/plugins/marketplaces/dart-flutter` (`git rev-parse HEAD`,
+  `.claude-plugin/plugin.json`, and any hooks, commands, or agents at the plugin
+  root). To refresh, compare that commit with `git ls-remote
+  https://github.com/flutter/agent-plugins HEAD`, then run
+  `claude plugin marketplace update dart-flutter` and
+  `claude plugin update dart-flutter@dart-flutter`; a restart is required.
+- Verify with `claude plugin list`, `claude plugin details dart-flutter@dart-flutter`
+  (25 skills), and `claude mcp list`. The first `dart mcp-server` health check can
+  time out on a cold start; recheck before treating it as a failure.
+- To move to the documented route once this Claude Code build can verify it,
+  remove the fallback first: `claude plugin uninstall dart-flutter@dart-flutter`,
+  then `claude plugin marketplace remove dart-flutter`.
+- Plugin rules are not auto-loaded in Claude Code; add reviewed rules to
+  `CLAUDE.md`/`AGENTS.md` by hand. The upstream `flutter-hot-reload` rule is not
+  adopted: it targets running apps under `lib/`, and `lib/` here is the pure Dart
+  library.
 - Codex: `codex plugin marketplace add flutter/agent-plugins`, then
   `codex plugin add dart-flutter@dart-flutter`.
 - Universal, project-local: `npx skills add flutter/agent-plugins --skill '*'
